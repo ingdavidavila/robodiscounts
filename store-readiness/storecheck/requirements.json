@@ -349,15 +349,6 @@
    "reason": "metadata truthfulness needs human review"
   },
   {
-   "id": "apple.guideline.2.4",
-   "store": "apple",
-   "source": "https://developer.apple.com/app-store/review/guidelines/",
-   "title": "Hardware Compatibility",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
-  },
-  {
    "id": "apple.guideline.2.4.1",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
@@ -382,9 +373,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "People should be able to use your Apple TV app without the need for hardware inputs beyond",
-   "class": "unmapped",
+   "class": "out_of_scope",
    "rules": [],
-   "reason": ""
+   "reason": "applies to tvOS apps only; this tool checks iOS and Android apps"
   },
   {
    "id": "apple.guideline.2.4.4",
@@ -402,18 +393,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps distributed via the Mac App Store have some additional requirements to keep in mind: ",
-   "class": "unmapped",
+   "class": "out_of_scope",
    "rules": [],
-   "reason": ""
-  },
-  {
-   "id": "apple.guideline.2.5",
-   "store": "apple",
-   "source": "https://developer.apple.com/app-store/review/guidelines/",
-   "title": "Software Requirements",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "reason": "applies to apps distributed through the Mac App Store; this tool checks iOS and Android apps"
   },
   {
    "id": "apple.guideline.2.5.1",
@@ -482,18 +464,18 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps that create alternate desktop/home screen environments will be rejected.",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "judges what the app is for (an alternate home screen environment); a static scan cannot see purpose"
   },
   {
    "id": "apple.guideline.2.5.9",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps that alter or disable the functions of standard switches, such as the Volume Up/Down ",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "judges runtime behavior of hardware switches; needs a running app"
   },
   {
    "id": "apple.guideline.2.5.11",
@@ -522,9 +504,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps using facial recognition for account authentication must use LocalAuthentication (and",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "whether face recognition is used for account authentication depends on the app's flows; needs reading the app"
   },
   {
    "id": "apple.guideline.2.5.14",
@@ -542,18 +524,18 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps that enable users to view and select files should include items from the Files app an",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "depends on what a file picker shows at runtime; needs a running app"
   },
   {
    "id": "apple.guideline.2.5.16",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Widgets, extensions, and notifications should be related to the content and functionality ",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "judges whether widgets, extensions and notifications relate to the app's content; needs a person"
   },
   {
    "id": "apple.guideline.2.5.17",
@@ -582,18 +564,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Don’t include any hidden, dormant, or undocumented features in your app; your app’s functi",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
-  },
-  {
-   "id": "apple.guideline.3.1",
-   "store": "apple",
-   "source": "https://developer.apple.com/app-store/review/guidelines/",
-   "title": "Payments",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "reason": "hidden or undocumented features are behavior, not files; needs a person or a running app"
   },
   {
    "id": "apple.guideline.3.1.1",
@@ -623,18 +596,18 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Other Purchase Methods: The following apps may use purchase methods other than in-app purc",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "depends on which business model the app has (reader, multiplatform, enterprise, person-to-person and so on); needs a person"
   },
   {
    "id": "apple.guideline.3.1.4",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Hardware-Specific Content: In limited circumstances, such as when features are dependent u",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "depends on whether content is tied to specific hardware; needs a person"
   },
   {
    "id": "apple.guideline.3.1.5",
@@ -781,22 +754,13 @@
    "reason": "detects a Safari extension and states the conditions; cannot test behavior in Safari"
   },
   {
-   "id": "apple.guideline.4.5",
-   "store": "apple",
-   "source": "https://developer.apple.com/app-store/review/guidelines/",
-   "title": "Apple Sites and Services",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
-  },
-  {
    "id": "apple.guideline.4.5.1",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps may use approved Apple RSS feeds such as the iTunes Store RSS feed, but may not scrap",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "depends on how data is fetched from Apple feeds at runtime; needs a person"
   },
   {
    "id": "apple.guideline.4.5.2",
@@ -848,9 +812,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps may use Unicode characters that render as Apple emoji in their app and app metadata. ",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "depends on where Apple emoji images are used across platforms; needs a person"
   },
   {
    "id": "apple.guideline.4.7",
@@ -868,45 +832,45 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Software offered in apps under this rule must: follow all privacy guidelines, including bu",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "conditions on software loaded at runtime (privacy, content ratings, law); a static scan cannot see that software"
   },
   {
    "id": "apple.guideline.4.7.2",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Your app may not extend or expose native platform APIs or technologies to the software wit",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "conditions on how hosted software uses native APIs at runtime; needs a running app"
   },
   {
    "id": "apple.guideline.4.7.3",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Your app may not share data or privacy permissions to any individual software offered in y",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "conditions on data and permission sharing with hosted software at runtime; needs a running app"
   },
   {
    "id": "apple.guideline.4.7.4",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "You must provide an index of software and metadata available in your app. It must include ",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "asks for an index of hosted software inside the app; needs a running app"
   },
   {
    "id": "apple.guideline.4.7.5",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Your app must provide a way for users to identify software that exceeds the app’s age rati",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
+   "reason": "asks for age-rating identification of hosted software inside the app; needs a running app"
   },
   {
    "id": "apple.guideline.4.8",
@@ -935,18 +899,9 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Monetizing Built-In Capabilities You may not monetize built-in capabilities provided by th",
-   "class": "unmapped",
+   "class": "not_checkable",
    "rules": [],
-   "reason": ""
-  },
-  {
-   "id": "apple.guideline.5.1",
-   "store": "apple",
-   "source": "https://developer.apple.com/app-store/review/guidelines/",
-   "title": "Privacy Protecting user privacy is paramount in the Apple ecosystem, and you should use ca",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "reason": "judges whether built-in device capabilities are being monetized; needs a person"
   },
   {
    "id": "apple.guideline.5.1.1",

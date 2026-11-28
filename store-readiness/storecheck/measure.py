@@ -45,7 +45,7 @@ def d1_coverage() -> dict:
     cat = json.loads((ROOT / "storecheck" / "requirements.json").read_text(encoding="utf-8"))
     rule_ids = {r["id"] for r in load_rules()}
     items = cat["items"]
-    by = {"automated": 0, "partial": 0, "unmapped": 0, "not_checkable": 0}
+    by = {"automated": 0, "partial": 0, "unmapped": 0, "not_checkable": 0, "out_of_scope": 0}
     broken = []
     for it in items:
         by[it["class"]] += 1
@@ -53,15 +53,15 @@ def d1_coverage() -> dict:
             refs = it.get("rules", [])
             if not refs or any(r not in rule_ids and r not in KNOWN_FEATURES for r in refs):
                 broken.append(it["id"])
-        if it["class"] == "not_checkable" and not it.get("reason"):
+        if it["class"] in ("not_checkable", "out_of_scope") and not it.get("reason"):
             broken.append(it["id"])
-    checkable = len(items) - by["not_checkable"]
+    checkable = len(items) - by["not_checkable"] - by["out_of_scope"]
     static = (by["automated"] + 0.5 * by["partial"]) / checkable if checkable else 0.0
     from .checklist import checklist_ids
     emitted = checklist_ids(None)                     # what the feature really lists for a project on both stores
     nc = [i for i in items if i["class"] == "not_checkable"]
     checklist = sum(1 for i in nc if i["id"] in emitted) / len(nc) if nc else 1.0
-    excluded_share = by["not_checkable"] / len(items)
+    excluded_share = by["not_checkable"] / max(1, len(items) - by["out_of_scope"])
     score = 0.7 * static + 0.3 * checklist
     if excluded_share > 0.6 or broken:
         score *= 0.5            # too much of the catalog excluded, or the catalog is inconsistent

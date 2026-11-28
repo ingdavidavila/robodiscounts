@@ -28,7 +28,7 @@ class MeasureTests(unittest.TestCase):
     def test_not_checkable_items_always_state_a_reason(self):
         cat = json.loads((measure.ROOT / "storecheck" / "requirements.json").read_text(encoding="utf-8"))
         for it in cat["items"]:
-            if it["class"] == "not_checkable":
+            if it["class"] in ("not_checkable", "out_of_scope"):
                 self.assertTrue(it.get("reason"), it["id"])
             self.assertTrue(it["source"].startswith("https://"), it["id"])
 

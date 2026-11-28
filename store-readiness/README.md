@@ -27,11 +27,15 @@ Paste a **GitHub link** (`https://github.com/owner/repo`, optionally `/tree/bran
 - No blockers is not a guarantee of approval.
 
 ## What it checks
-15 original rules plus 17 added for: Android 12 `android:exported`, Android 14 foreground-service types, release builds
-signed with the debug key, iOS app icon size, launch screen, iOS deployment target and Xcode version (CI), push
-entitlement, background modes, payment SDK without in-app purchase, App Store and Google Play listing text limits and
-screenshot rules (fastlane / F-Droid metadata folders), privacy policy link, and user-generated content moderation.
-Every rule shows its source and the date it was checked; rules marked "partly" say what could not be confirmed.
+68 rules (20 Google Play, 43 Apple, 5 both), each with its source and the date it was checked; rules marked "partly"
+say what could not be confirmed. Areas: targetSdk, AAB, 16 KB page sizes, `android:exported`, foreground-service types,
+debug signing, restricted permissions; Apple privacy manifest and required-reason APIs, third-party SDK manifests,
+deployment target, Xcode version in CI, usage strings, ATS, export compliance, icon and launch screen, push and
+background modes; payments and in-app purchase rules; Play Ads policy conflicts (location only for ads, lock-screen and
+overlay ads, advertising ID handling) and persistent device identifiers; listing text limits and screenshots; privacy
+policy link; user-generated content moderation; and many "this policy area applies to your app" notes (VPN, health
+data, kids, Apple Pay, extensions, subscriptions, push and more). Many of the notes only state that a policy applies;
+the manual checklist (`--checklist`) lists what a person must still decide.
 
 ```bash
 python -m storecheck path --fix-plan fixes.patch    # unified diff of safe fixes; never edits your files
@@ -39,14 +43,19 @@ python -m storecheck path --privacy-draft           # also prints age and conten
 python -m storecheck app.aab                        # APK and AAB manifests are decoded (build/outputs is scanned too)
 python -m storecheck path --checklist               # what storecheck cannot decide or does not check yet
 ```
-`--fix-plan` fixes only what the official docs spell out: remove `android:debuggable`, raise `targetSdk`, add
-`android:exported`, raise the iOS deployment target, and add `TODO` usage strings (you must replace them).
-Everything else is listed as "not fixed automatically".
+`--fix-plan` writes patches for 11 rules: remove `android:debuggable`, raise `targetSdk`, add `android:exported`,
+raise the iOS deployment target, add `TODO` usage strings (you must replace them), add a default launch screen and
+version keys, set `ITSAppUsesNonExemptEncryption` (only if no encryption code is found), turn off arbitrary ATS loads and
+cleartext traffic (only if no plain `http://` URL is found), and remove a location permission that only an ad SDK needed.
+Everything else is listed as "not fixed automatically". Patches are tested with `git apply` and checked on real apps.
 
 ## Supported project styles
 Reads real files (`AndroidManifest.xml`, `Info.plist` including renamed variants, Gradle, privacy manifests) and,
 when the repo has no such files, the config that generates them: Xcode build settings (`INFOPLIST_KEY_*`),
-Expo (`app.json`, `app.config.*`, read as text), Unity (`ProjectSettings.asset`) and Cordova (`config.xml`).
+Expo (`app.json`, `app.config.*`, read as text), Unity (`ProjectSettings.asset`), Cordova (`config.xml`), .NET MAUI
+(target framework in the `.csproj`), Godot (`export_presets.cfg`), NativeScript and Capacitor config. Checked on 31 real
+open-source apps across 13 stacks (Android, iOS, Flutter, React Native, Expo, Capacitor, Cordova, Unity, MAUI, Godot,
+NativeScript, SwiftUI, Kotlin Multiplatform).
 Plists inferred from config are reported with lower certainty. Run it on a repo and see `notes` in the report for
 anything it skipped.
 
@@ -56,10 +65,10 @@ python -m storecheck path --privacy-draft              # Markdown draft
 python -m storecheck path --privacy-draft --format json
 python -m storecheck path --privacy-draft --explain    # + local-LLM 'Data we collect' wording ([CONFIRM] on guesses)
 ```
-Maps evidence (known SDKs in dependency files, Android permissions, iOS usage-description keys, sensitive API names) to Google Data safety categories and Apple App Privacy types, flags likely tracking, and lists the questions only you can answer (purposes, sharing, linked to identity, encryption, deletion). SDK-sent data is "likely collected"; permission/API-only evidence is "possible" because the stores only count data that leaves the device. Mappings live in `storecheck/privacy_data.json` and use verified Apple and Google category/type names. SDK-to-data mappings are verified for 11 of 26 signal groups (Firebase Analytics/Crashlytics/Auth/Messaging, AdMob, Sentry, Facebook, Adjust, Mixpanel, OneSignal, RevenueCat) against each vendor's own disclosure page on 2026-11-25; the rest are marked "mapping NOT verified" in the draft.
+Maps evidence (known SDKs in dependency files, Android permissions, iOS usage-description keys, sensitive API names) to Google Data safety categories and Apple App Privacy types, flags likely tracking, and lists the questions only you can answer (purposes, sharing, linked to identity, encryption, deletion). SDK-sent data is "likely collected"; permission/API-only evidence is "possible" because the stores only count data that leaves the device. Mappings live in `storecheck/privacy_data.json` and use verified Apple and Google category/type names. SDK-to-data mappings are verified for 18 of 26 signal groups (Firebase, AdMob, Sentry, Facebook, Adjust, Mixpanel, OneSignal, RevenueCat, Stripe, and the device-ID, location, camera, audio, contacts and health API rows) against each vendor's disclosure page or the stores' own definitions; the rest (AppsFlyer, Branch, Amplitude, Segment, PostHog, sign-in, other push and IAP libraries, installed-apps and calendar rows) are marked "mapping NOT verified" in the draft.
 
 ## How progress is measured
-See [`framework/FRAMEWORK.md`](framework/FRAMEWORK.md): eight weighted dimensions with pass gates, a requirements catalog
+See [`framework/FRAMEWORK.md`](framework/FRAMEWORK.md): nine weighted dimensions with pass gates, a requirements catalog
 built from the stores' own numbering, and a benchmark with labeled real apps.
 
 ```bash
@@ -84,12 +93,9 @@ Check the guardrails with `python -m storecheck.llm_selftest`; check a model wit
 
 ## Known limits
 - Cannot guarantee approval; review is human.
-- AndroidManifest inside `.apk`/`.aab` is binary XML and is not decoded; scan the source project for manifest checks.
-- Signal-based checks (usage strings, Sign in with Apple, account deletion) are text heuristics and can false-positive or miss.
-- No server-side, metadata, screenshot, Data safety or privacy policy checks yet; no iOS code-signing validation (needs a Mac).
+- Many rules are notes that a policy applies, not proof of a violation; D1 in the scorecard counts them as half.
+- Signal-based checks (usage strings, Sign in with Apple, account deletion, ads and SDK policy) are text heuristics and can false-positive or miss.
+- Text signals look in dependency files, config and code; vendored libraries, translations, scenes, shaders and minified bundles are skipped.
+- No server-side checks, no iOS code-signing validation (needs a Mac), no store console data (age rating answers, Data safety form).
+- The local LLM layer is checked for safety, not yet for answer quality: no model was available to run the live evaluation.
 - `build/`, `node_modules/`, `Pods/` and similar directories are skipped when scanning a folder.
-
-## Tests
-```bash
-python -m unittest discover -s tests
-```

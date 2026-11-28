@@ -128,3 +128,42 @@ New findings that were true: NewPipe has 9 Play phone screenshots (limit 8); Gal
 Known gaps: Play App Signing and keystore handling; icon alpha rule (Apple's page does not state it);
 Play screenshot pixel sizes; whether Apple's upload validation rejects a missing launch screen or push entitlement (not
 stated on the pages read); Google's IARC questionnaire wording; only 5 kinds of fix patch.
+
+## Stack reach, requirement batches and fixes (2026-11-26 to 2026-11-28)
+
+The corpus grew from 14 to 31 pinned apps so that every one of the 13 target stacks has at least two (Kotlin
+Multiplatform, SwiftUI, React Native, Capacitor, Cordova, Unity, .NET MAUI, Godot, NativeScript added). Four stacks
+(MAUI, Godot, NativeScript, Kotlin Multiplatform) were not detected at all before; readers were added. NewPipe was
+relabelled android-native (it is not Kotlin Multiplatform). Every new rule batch was run on the whole corpus before its
+score was recorded; each defect below was added to the benchmark first.
+
+| # | Problem found by running on real apps | Fix |
+|---|---|---|
+| 26 | Windows CI: a screenshot finding printed `fastlane\screenshots\...`; tests read UTF-8 files in the default encoding and wrote patches in text mode | findings use forward slashes; tests use UTF-8 and write bytes (CI was red on Windows for four pushes before this was seen) |
+| 27 | Godot addons: x86-64 Linux plugin libraries flagged as Android 16 KB problems | source-tree `.so` files count only on Android-looking paths |
+| 28 | Godot: `.xcframework/Info.plist` containers treated as app plists | plists with `AvailableLibraries` are skipped |
+| 29 | BoatAttack, godot-tiny-mmo: "Amplitude" analytics from a shader variable, a GDScript property and a quoted property name | the pattern matches dependency declarations and SDK API names only; shader suffixes are not SDK evidence |
+| 30 | PeopleInSpace: "Crashlytics" from `.gitignore` | ignore files are not SDK evidence |
+| 31 | audio-streaming-app: user-generated content from a vendored `ionic.bundle.min.js` | minified bundles are not read |
+| 32 | Rocket.Chat: iOS 11 deployment target from a project-level default every target overrides | the effective value per target is computed (own value, else the project's for the same configuration; watch/Mac targets skipped) |
+| 33 | ionic-geofence: location usage string "missing" although cordova-plugin-geolocation 2.x supplies one | read from the plugin's own `plugin.xml` for 2.0.0 to 2.4.3 (absent from 3.0.0) |
+| 34 | isowords: a formatting-only CI job on old Xcode reported as a blocked upload | a CI file without an archive or upload step gets an advisory worded as such |
+| 35 | isowords: icons that are Git LFS pointers reported as unreadable images | reported as pointers |
+| 36 | dotnet-maui-workshop: Mac Catalyst plists counted as iOS; MAUI version keys and launch screen "missing" (generated at build) | Mac Catalyst plists dropped; MAUI plists get generated-key defaults |
+| 37 | localsend: "noVNC" matched inside base64 certificate text | case-sensitive word match for that name |
+| 38 | sourceofmana: emulator rule matched a libretro URL in a shader comment | shader and Godot scene files are not read |
+| 39 | sourceofmana, arfoundation-samples: 8 MB of Tiled maps and Unity scene YAML pushed scans to 11 s | map, scene and shader files are not read |
+| 40 | Rocket.Chat: an ad SDK "found" in an iOS `Fabric.framework` header that names MoPub | ad evidence only from Android-capable files; iOS frameworks and Pods excluded |
+| 41 | New Apple note rules: macOS extension plists counted as iOS, `NSUserActivityTypes` (Handoff) matched as SiriKit, `jest.setup.js` read as app code | macOS dirs skipped for plist searches, the Handoff key dropped, test-runner config treated as test files |
+| 42 | Scans crept from 5 to 11 s as rules were added (each rule re-reads all text) | substring prefilter for literal patterns and cached searches; slowest scan about 7 s |
+
+True findings on the new apps include: GodSVG enables `MANAGE_EXTERNAL_STORAGE`; PeopleInSpace signs its watch release
+build with the debug key; KaMPKit and xBull-Wallet target API 35 and 34; audio-streaming-app targets API 23 and its
+`cordova-plugin-media` adds no microphone usage string (checked in the plugin's `plugin.xml`); Bluesky ships `expo-updates`.
+
+Fix patches were applied with `git apply` to a copy of every corpus app that got one (8 of 31): all applied, every
+targeted finding disappeared, none was introduced.
+
+Known gaps: the new Play Ads and Apple note rules fire on few or no real apps (the Ads rules on none), so their
+precision is untested; Godot iOS `privacy/*` option to Info.plist key names and MAUI manifest-versus-target-framework
+precedence are assumptions; AppsFlyer, Branch, Amplitude, Segment and PostHog data mappings are not verified.

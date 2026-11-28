@@ -81,10 +81,15 @@ Each item has a class:
 | `partial` | 0.5 | rule or hint covers part of it (heuristic, narrower scope, or draft only) |
 | `unmapped` | 0 | statically checkable in principle, not built yet |
 | `not_checkable` | excluded from static coverage | needs a human, console or running app; **a reason is required** |
+| `out_of_scope` | excluded everywhere | applies only to platforms the goal excludes (tvOS, Mac App Store); **a reason is required** |
 
-- **Static coverage** = (automated + 0.5 x partial) / (items - not_checkable).
+- **Static coverage** = (automated + 0.5 x partial) / (items - not_checkable - out_of_scope).
 - **Checklist coverage** = share of `not_checkable` items the tool actually lists in its manual checklist.
 - If more than 60% of the catalog is marked `not_checkable`, or any reference is broken, D1 is halved.
+- **Ceiling (found 2026-11-28).** Partial credit is 0.5, so with every checkable item `partial` the score tops out near
+  67% (0.7 x 0.53 + 0.3). The 80% gate therefore needs about half of the checkable items to be `automated`. Adding
+  rules that only state that a policy area applies cannot get there. Whether to split compound items into atomic
+  requirements, tighten or loosen what `automated` means, or change the gate is the owner's decision (rule 4 below).
 
 ### D2 Correctness
 
@@ -137,7 +142,7 @@ The score is only useful if it cannot be improved by changing the ruler.
    ```
    (`framework/benchmark/fetch.sh` fetches the corpus at the pinned commits.)
 3. Compare with the previous run (printed automatically; stored in `history.jsonl`).
-4. If any dimension went down, fix it or write down why before reporting.
+4. If any dimension went down, fix it or write down why before reporting. **Check the CI run of the push on all three systems** and fix failures before reporting.
 5. Report to the owner: the scorecard, what moved and why, and the **lowest-scoring weighted gaps**.
 6. **Re-evaluate the framework itself** (the `--review` text is recorded in `REVIEW_LOG.md`):
    - Does every dimension still serve the goal? Is anything missing?
@@ -152,7 +157,7 @@ The score is only useful if it cannot be improved by changing the ruler.
   the technical list are only as complete as the pages read. Mitigation: audit it against the stores' indexes at each
   review.
 - **Classification and labels are one reviewer's judgment**, recorded with reasons. A second reviewer should audit them.
-- **The real corpus is 14 apps.** It proves nothing about rarer stacks; D5 measures that gap.
-- **OS observation is manual** (`observations.json`) until CI runs on all three systems.
+- **The real corpus is 31 apps** across 13 stacks (two or more per stack). Single-reviewer labels; most findings on the newer stacks are advisory.
+- **OS observation is a hand-edited list** (`observations.json`), now backed by a CI run link. Windows failed unnoticed for four pushes because the scorecard did not read CI; the list should be replaced by the CI result.
 - **No store decisions are in the benchmark.** Precision is measured against the source code, not against what a
   store reviewer did.
