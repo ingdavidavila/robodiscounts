@@ -17,7 +17,19 @@ CATALOG = Path(__file__).parent / "requirements.json"
 
 
 def _catalog() -> list[dict]:
-    return json.loads(CATALOG.read_text(encoding="utf-8"))["items"]
+    return units(json.loads(CATALOG.read_text(encoding="utf-8"))["items"])
+
+
+def units(items: list[dict]) -> list[dict]:
+    """The requirements the scorecard and checklist count: an item's atoms when it has been split, else the item."""
+    out = []
+    for it in items:
+        if it.get("atoms"):
+            for a in it["atoms"]:
+                out.append({**a, "store": it["store"], "source": it["source"], "title": a["text"], "item": it["id"]})
+        else:
+            out.append({**it, "item": it["id"]})
+    return out
 
 
 def _stores_for(project) -> set[str]:

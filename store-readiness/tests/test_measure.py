@@ -23,11 +23,12 @@ class MeasureTests(unittest.TestCase):
     def test_catalog_is_consistent(self):
         d1 = measure.d1_coverage()
         self.assertEqual(d1["broken_refs"], [])
-        self.assertLessEqual(d1["excluded_share"], 0.6)
+        self.assertLessEqual(d1["excluded_share"], measure.EXCLUDED_CAP)
 
     def test_not_checkable_items_always_state_a_reason(self):
         cat = json.loads((measure.ROOT / "storecheck" / "requirements.json").read_text(encoding="utf-8"))
-        for it in cat["items"]:
+        from storecheck.checklist import units
+        for it in units(cat["items"]):
             if it["class"] in ("not_checkable", "out_of_scope"):
                 self.assertTrue(it.get("reason"), it["id"])
             self.assertTrue(it["source"].startswith("https://"), it["id"])

@@ -509,7 +509,8 @@ class ChecklistTests(Base):
     def test_lists_every_not_checkable_item_for_both_stores_and_never_double_lists(self):
         import json as _j
         from storecheck import checklist
-        cat = _j.loads((Path(__file__).parent.parent / "storecheck" / "requirements.json").read_text(encoding="utf-8"))["items"]
+        from storecheck.checklist import units as _units
+        cat = _units(_j.loads((Path(__file__).parent.parent / "storecheck" / "requirements.json").read_text(encoding="utf-8"))["items"])
         cl = checklist.build_checklist(None)
         self.assertEqual(set(cl["ids"]), {i["id"] for i in cat if i["class"] in ("not_checkable", "unmapped")})
         human = {i for g in cl["needs_human"] for i in g["ids"]}

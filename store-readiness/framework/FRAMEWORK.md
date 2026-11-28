@@ -85,7 +85,7 @@ Each item has a class:
 
 - **Static coverage** = (automated + 0.5 x partial) / (items - not_checkable - out_of_scope).
 - **Checklist coverage** = share of `not_checkable` items the tool actually lists in its manual checklist.
-- If more than 60% of the catalog is marked `not_checkable`, or any reference is broken, D1 is halved.
+- If more than 75% of the catalog units are `not_checkable` (cap raised from 60% on 2026-11-28, see `EXCLUDED_CAP` in `measure.py` for the reason), or any reference is broken, D1 is halved.
 - **Ceiling (found 2026-11-28).** Partial credit is 0.5, so with every checkable item `partial` the score tops out near
   67% (0.7 x 0.53 + 0.3). The 80% gate therefore needs about half of the checkable items to be `automated`. Adding
   rules that only state that a policy area applies cannot get there. Whether to split compound items into atomic
