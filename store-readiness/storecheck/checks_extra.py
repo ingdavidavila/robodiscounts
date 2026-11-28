@@ -809,6 +809,25 @@ def apple_bundle_id_format(p: Project, a: dict):
     return out
 
 
+_REL_BLOCK = re.compile(r"""(?:\brelease\b|(?:getByName|named|create|maybeCreate)\(\s*["']release["']\s*\))\s*(?:\{|\bconfigure\s*\{)""")
+
+
+def android_gradle_release_debuggable(p: Project, a: dict):
+    """A release build type that sets debuggable (Groovy `debuggable true`, Kotlin `isDebuggable = true`)."""
+    out = []
+    for rel, text in p.sdk_sources:
+        if rel.replace("\\", "/").rsplit("/", 1)[-1] not in ("build.gradle", "build.gradle.kts"):
+            continue
+        for m in _REL_BLOCK.finditer(text):
+            depth, i = 1, m.end()
+            while i < len(text) and depth:
+                depth += (text[i] == "{") - (text[i] == "}")
+                i += 1
+            if re.search(r"\b(?:is)?[dD]ebuggable\s*(?:=\s*)?true\b", text[m.end():i]):
+                out.append((rel, "the release build type is debuggable"))
+    return out
+
+
 def placeholder_content(p: Project, a: dict):
     """Placeholder text left in store listing files (App Review 2.1 asks for it to be scrubbed).
 
@@ -877,7 +896,7 @@ CHECKS_EXTRA = {f.__name__: f for f in (
     apple_screen_recording_consent, both_remote_web_content, play_webview_js_interface,
     apple_required_reason_api, apple_third_party_sdk_manifest, apple_private_api, apple_web_engine,
     apple_ipad_support, apple_iap_restore, ios_signal_note, apple_pay_entitlement, android_ads_combo, apple_ads_in_extensions_spm, placeholder_content, apple_privacy_manifest_consistency, android_application_id,
-    apple_bundle_id_format,
+    apple_bundle_id_format, android_gradle_release_debuggable,
     apple_reason_codes_valid, apple_usage_string_quality, android_cleartext_config, play_screenshot_sizes,
     android_exported_missing, android_fgs_type_missing, android_release_debug_signing, ios_app_icon,
     ios_launch_screen, ios_deployment_target, ios_xcode_version, ios_push_entitlement, ios_background_modes,

@@ -26,6 +26,8 @@ def units(items: list[dict]) -> list[dict]:
     for it in items:
         if it.get("atoms"):
             for a in it["atoms"]:
+                if a.get("duplicate_of"):
+                    continue          # restates another atom's check; kept in the file for traceability
                 out.append({**a, "store": it["store"], "source": it["source"], "title": a["text"], "item": it["id"]})
         else:
             out.append({**it, "item": it["id"]})

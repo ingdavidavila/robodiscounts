@@ -254,26 +254,10 @@
    "atoms": [
     {
      "id": "apple.guideline.1.6#1",
-     "text": "Apps use industry-standard encryption for data in transit (no arbitrary insecure loads)",
-     "class": "automated",
-     "rules": [
-      "apple.ats"
-     ]
-    },
-    {
-     "id": "apple.guideline.1.6#2",
-     "text": "Android apps do not allow cleartext traffic",
-     "class": "automated",
-     "rules": [
-      "play.cleartext"
-     ]
-    },
-    {
-     "id": "apple.guideline.1.6#3",
-     "text": "Apps secure user data on the device and on servers",
+     "text": "Apps implement appropriate security measures for the user information they collect",
      "class": "not_checkable",
      "rules": [],
-     "reason": "needs a security review"
+     "reason": "judging 'appropriate' needs a security review; the transport settings checked by apple.ats are their own requirement"
     }
    ]
   },
@@ -355,12 +339,13 @@
    "atoms": [
     {
      "id": "apple.guideline.2.3.3#1",
-     "text": "Screenshots show the app in use and use accepted sizes",
+     "text": "Screenshots use accepted sizes",
      "class": "automated",
      "rules": [
       "listing.apple_screenshots"
      ],
-     "reason": "checks the sizes of fastlane screenshot folders"
+     "reason": "checks the sizes of fastlane screenshot folders",
+     "duplicate_of": "apple.screenshots#1"
     },
     {
      "id": "apple.guideline.2.3.3#2",
@@ -427,7 +412,8 @@
      "rules": [
       "listing.apple_text_limits"
      ],
-     "reason": "checks fastlane metadata files"
+     "reason": "checks fastlane metadata files",
+     "duplicate_of": "apple.metadata_limits#1"
     },
     {
      "id": "apple.guideline.2.3.7#2",
@@ -515,11 +501,11 @@
     {
      "id": "apple.guideline.2.4.1#1",
      "text": "iPhone apps run on iPad where possible (device family setting)",
-     "class": "automated",
+     "class": "partial",
      "rules": [
       "apple.ipad_support"
      ],
-     "reason": "setting check"
+     "reason": "reads the device family setting; 'where possible' is a judgment"
     },
     {
      "id": "apple.guideline.2.4.1#2",
@@ -599,11 +585,11 @@
     {
      "id": "apple.guideline.2.5.1#1",
      "text": "Apps do not link private frameworks",
-     "class": "automated",
+     "class": "partial",
      "rules": [
       "apple.private_api"
      ],
-     "reason": "checks references to PrivateFrameworks"
+     "reason": "finds PrivateFrameworks paths only; frameworks linked by name need a list of private names, which Apple does not publish"
     },
     {
      "id": "apple.guideline.2.5.1#2",
@@ -887,20 +873,20 @@
     {
      "id": "apple.guideline.2.5.18#1",
      "text": "Display advertising is not placed in extensions (CocoaPods targets)",
-     "class": "automated",
+     "class": "partial",
      "rules": [
       "apple.ads_in_extensions"
      ],
-     "reason": "reads Podfile targets"
+     "reason": "reads Podfile targets; ad SDKs are identified by a name list, so unlisted ones are missed"
     },
     {
      "id": "apple.guideline.2.5.18#2",
      "text": "Display advertising is not placed in extensions (Swift Package Manager targets)",
-     "class": "automated",
+     "class": "partial",
      "rules": [
       "apple.ads_in_extensions_spm"
      ],
-     "reason": "reads package product dependencies of extension targets in project.pbxproj"
+     "reason": "reads package product dependencies of extension targets; ad SDKs are identified by a name list"
     },
     {
      "id": "apple.guideline.2.5.18#3",
@@ -1309,7 +1295,8 @@
      "rules": [
       "apple.usage_strings"
      ],
-     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed"
+     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed",
+     "duplicate_of": "apple.usage_strings#1"
     },
     {
      "id": "apple.guideline.4.5.2#2",
@@ -1504,14 +1491,6 @@
    "atoms": [
     {
      "id": "apple.guideline.4.9#1",
-     "text": "Apple Pay code has the merchant ID entitlement",
-     "class": "automated",
-     "rules": [
-      "apple.apple_pay_entitlement"
-     ]
-    },
-    {
-     "id": "apple.guideline.4.9#2",
      "text": "Apple Pay apps show all material purchase information before the sale and use Apple Pay branding correctly",
      "class": "not_checkable",
      "rules": [],
@@ -1548,7 +1527,8 @@
      "rules": [
       "apple.usage_strings"
      ],
-     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed"
+     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed",
+     "duplicate_of": "apple.usage_strings#1"
     },
     {
      "id": "apple.guideline.5.1.1#2",
@@ -1566,7 +1546,8 @@
      "rules": [
       "both.privacy_policy"
      ],
-     "reason": "finds a link in code, config and listing files; cannot see the store console field"
+     "reason": "finds a link in code, config and listing files; cannot see the store console field",
+     "duplicate_of": "apple.privacy_policy_url#1"
     },
     {
      "id": "apple.guideline.5.1.1#4",
@@ -1648,7 +1629,8 @@
      "rules": [
       "both.kids_third_party_sdks"
      ],
-     "reason": "same detection as 1.3"
+     "reason": "same detection as 1.3",
+     "duplicate_of": "apple.guideline.1.3#1"
     }
    ]
   },
@@ -1670,7 +1652,8 @@
      "rules": [
       "apple.usage_strings"
      ],
-     "reason": "purpose string checked; relevance needs a person"
+     "reason": "purpose string checked; relevance needs a person",
+     "duplicate_of": "apple.usage_strings#1"
     }
    ]
   },
@@ -2028,8 +2011,10 @@
      "text": "Release builds are not debuggable",
      "class": "automated",
      "rules": [
-      "play.debuggable"
-     ]
+      "play.debuggable",
+      "play.debuggable_gradle"
+     ],
+     "reason": "manifest attribute and the release build type in Gradle"
     }
    ]
   },
@@ -2235,37 +2220,6 @@
      "class": "not_checkable",
      "rules": [],
      "reason": "answers live in Play Console; the tool only gives hints (rating_hints)"
-    }
-   ]
-  },
-  {
-   "id": "google.cleartext",
-   "store": "google",
-   "source": "https://developer.android.com/guide/topics/manifest/application-element",
-   "title": "Cleartext traffic",
-   "class": "partial",
-   "rules": [
-    "play.cleartext"
-   ],
-   "reason": "manifest attribute only; network security config not read",
-   "atoms": [
-    {
-     "id": "google.cleartext#1",
-     "text": "The app does not allow cleartext traffic by default",
-     "class": "automated",
-     "rules": [
-      "play.cleartext"
-     ],
-     "reason": "manifest attribute"
-    },
-    {
-     "id": "google.cleartext#2",
-     "text": "A network security config does not allow cleartext for every domain",
-     "class": "automated",
-     "rules": [
-      "play.cleartext_config"
-     ],
-     "reason": "base-config attribute"
     }
    ]
   },
@@ -2988,6 +2942,28 @@
       "play.application_id"
      ],
      "reason": "reads applicationId in Gradle files when it is a literal"
+    }
+   ]
+  },
+  {
+   "id": "apple.apple_pay_entitlement",
+   "store": "apple",
+   "source": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.in-app-payments",
+   "title": "Apple Pay merchant IDs entitlement",
+   "class": "partial",
+   "rules": [
+    "apple.apple_pay_entitlement"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "apple.apple_pay_entitlement#1",
+     "text": "Apps that use Apple Pay have the merchant IDs entitlement",
+     "class": "partial",
+     "rules": [
+      "apple.apple_pay_entitlement"
+     ],
+     "reason": "Apple Pay code is detected by API names in text; Apple's entitlement documentation is the source"
     }
    ]
   }

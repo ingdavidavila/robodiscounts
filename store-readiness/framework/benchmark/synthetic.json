@@ -2688,6 +2688,45 @@
    "must_not": [
     "play.application_id"
    ]
+  },
+  {
+   "id": "play.debuggable_gradle+groovy",
+   "desc": "groovy release debuggable",
+   "files": {
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>",
+    "app/build.gradle": "android { buildTypes { release { debuggable true } } }"
+   },
+   "scan": "google",
+   "must_find": [
+    "play.debuggable_gradle"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "play.debuggable_gradle+kotlin",
+   "desc": "kotlin release isDebuggable",
+   "files": {
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>",
+    "app/build.gradle.kts": "android { buildTypes { getByName(\"release\") { isDebuggable = true } } }"
+   },
+   "scan": "google",
+   "must_find": [
+    "play.debuggable_gradle"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "play.debuggable_gradle-debug",
+   "desc": "debuggable only in the debug build type",
+   "files": {
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>",
+    "app/build.gradle": "android { buildTypes { debug { debuggable true } release { minifyEnabled true } } }"
+   },
+   "scan": "google",
+   "must_find": [],
+   "must_not": [
+    "play.debuggable_gradle"
+   ]
   }
  ]
 }

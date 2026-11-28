@@ -34,12 +34,10 @@ ATOMS = {
   ("Kids Category apps do not link out of the app or offer purchases without a parental gate", "N", [], "needs the running app"),
  ],
  "apple.guideline.1.6": [
-  ("Apps use industry-standard encryption for data in transit (no arbitrary insecure loads)", "A", ["apple.ats"], ""),
-  ("Android apps do not allow cleartext traffic", "A", ["play.cleartext"], ""),
-  ("Apps secure user data on the device and on servers", "N", [], "needs a security review"),
+  ("Apps implement appropriate security measures for the user information they collect", "N", [], "judging 'appropriate' needs a security review; the transport settings checked by apple.ats are their own requirement"),
  ],
  "apple.guideline.2.3.3": [
-  ("Screenshots show the app in use and use accepted sizes", "A", ["listing.apple_screenshots"], "checks the sizes of fastlane screenshot folders"),
+  ("Screenshots use accepted sizes", "A", ["listing.apple_screenshots"], "checks the sizes of fastlane screenshot folders"),
   ("Screenshots show the app in use, not only title art or a login screen", "N", [], "needs a person"),
  ],
  "apple.guideline.2.3.6": [
@@ -50,7 +48,7 @@ ATOMS = {
   ("Metadata has no trademarks, pricing or misleading terms", "N", [], "needs a person"),
  ],
  "apple.guideline.2.4.1": [
-  ("iPhone apps run on iPad where possible (device family setting)", "A", ["apple.ipad_support"], "setting check"),
+  ("iPhone apps run on iPad where possible (device family setting)", "P", ["apple.ipad_support"], "reads the device family setting; 'where possible' is a judgment"),
   ("The app is usable on iPad when it claims support", "N", [], "needs the running app"),
  ],
  "apple.guideline.2.4.4": [
@@ -58,7 +56,7 @@ ATOMS = {
   ("Apps do not suggest restarting the device or changing system settings unrelated to the app", "N", [], "needs a person"),
  ],
  "apple.guideline.2.5.1": [
-  ("Apps do not link private frameworks", "A", ["apple.private_api"], "checks references to PrivateFrameworks"),
+  ("Apps do not link private frameworks", "P", ["apple.private_api"], "finds PrivateFrameworks paths only; frameworks linked by name need a list of private names, which Apple does not publish"),
   ("Apps do not call undocumented private API symbols", "N", [], "needs a list of private symbols, which Apple does not publish, and code analysis, which this tool does not do"),
  ],
  "apple.guideline.2.5.2": [
@@ -88,8 +86,8 @@ ATOMS = {
   ("Matter components other than Apple's SDK are certified by the Connectivity Standards Alliance", "N", [], NOTE),
  ],
  "apple.guideline.2.5.18": [
-  ("Display advertising is not placed in extensions (CocoaPods targets)", "A", ["apple.ads_in_extensions"], "reads Podfile targets"),
-  ("Display advertising is not placed in extensions (Swift Package Manager targets)", "A", ["apple.ads_in_extensions_spm"], "reads package product dependencies of extension targets in project.pbxproj"),
+  ("Display advertising is not placed in extensions (CocoaPods targets)", "P", ["apple.ads_in_extensions"], "reads Podfile targets; ad SDKs are identified by a name list, so unlisted ones are missed"),
+  ("Display advertising is not placed in extensions (Swift Package Manager targets)", "P", ["apple.ads_in_extensions_spm"], "reads package product dependencies of extension targets; ad SDKs are identified by a name list"),
   ("Display advertising is not placed in extensions (Carthage, manual frameworks)", "N", [], "linked frameworks are build output; needs the built app"),
   ("Display advertising is limited to the main binary and does not run in App Clips or widgets", "N", [], "needs the running app"),
  ],
@@ -157,8 +155,10 @@ ATOMS = {
   ("Apps with third-party sign-in also offer an equivalent privacy-focused login such as Sign in with Apple", "P", ["apple.sign_in_with_apple"], "detects third-party login SDKs without Sign in with Apple; exemptions need a person"),
  ],
  "apple.guideline.4.9": [
-  ("Apple Pay code has the merchant ID entitlement", "A", ["apple.apple_pay_entitlement"], ""),
   ("Apple Pay apps show all material purchase information before the sale and use Apple Pay branding correctly", "N", [], "needs the running app"),
+ ],
+ "apple.apple_pay_entitlement": [
+  ("Apps that use Apple Pay have the merchant IDs entitlement", "P", ["apple.apple_pay_entitlement"], "Apple Pay code is detected by API names in text; Apple's entitlement documentation is the source"),
  ],
  "apple.guideline.2.1": [
   ("Placeholder text, empty websites and other temporary content are scrubbed before submission", "P", ["both.placeholder_content"], "finds lorem ipsum and TODO placeholders in store listing files only (design-time text in app resources is too common to search); empty websites and other temporary content need a person"),
@@ -281,7 +281,7 @@ ATOMS = {
   ("Release builds are not signed with the debug key", "A", ["play.release_debug_signing"], "debug-key check on Gradle files"),
  ],
  "google.debuggable": [
-  ("Release builds are not debuggable", "A", ["play.debuggable"], ""),
+  ("Release builds are not debuggable", "A", ["play.debuggable", "play.debuggable_gradle"], "manifest attribute and the release build type in Gradle"),
  ],
  "google.restricted_permissions": [
   ("Restricted permissions (SMS, call log, all files, background location and others) have a permitted use", "P", ["play.sensitive_permissions"], "flags the permissions; the permitted-use declaration is made in Play Console"),
@@ -312,7 +312,7 @@ ATOMS = {
   ("The content rating questionnaire is answered honestly", "N", [], "answers live in Play Console; the tool only gives hints (rating_hints)"),
  ],
  "google.cleartext": [
-  ("The app does not allow cleartext traffic by default", "A", ["play.cleartext"], "manifest attribute"),
+  ("The app does not allow cleartext traffic by default", "A", ["play.cleartext"], "manifest attribute; a manifest placeholder that resolves to true is not followed"),
   ("A network security config does not allow cleartext for every domain", "A", ["play.cleartext_config"], "base-config attribute"),
  ],
  "google.ads": [
@@ -340,11 +340,29 @@ ATOMS = {
 }
 
 
+# Atoms that restate another atom's check (the store says it twice: in a guideline and in a technical page). The
+# duplicate is kept for traceability but not counted, so one check is not scored twice.
+DUPLICATES = {
+    "apple.guideline.2.3.3#1": "apple.screenshots#1",
+    "apple.guideline.2.3.7#1": "apple.metadata_limits#1",
+    "apple.guideline.5.1.1#1": "apple.usage_strings#1",
+    "apple.guideline.4.5.2#1": "apple.usage_strings#1",
+    "apple.guideline.5.1.5#1": "apple.usage_strings#1",
+    "apple.guideline.5.1.1#3": "apple.privacy_policy_url#1",
+    "apple.guideline.5.1.4#1": "apple.guideline.1.3#1",
+}
+# Items removed because the cited page is not a store requirement (audit 2026-11-28).
+REMOVE_ITEMS = {
+    "google.cleartext": "cites Android's application-element reference; cleartext traffic is a security recommendation, not a Google Play requirement (the rules stay as advisories)",
+}
+
 NEW_ITEMS = [
     ("apple.privacy_manifest_keys", "Privacy manifest key types and tracking declaration", "apple",
      "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytracking"),
     ("apple.bundle_id", "Bundle ID format", "apple",
      "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier"),
+    ("apple.apple_pay_entitlement", "Apple Pay merchant IDs entitlement", "apple",
+     "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.in-app-payments"),
     ("google.application_id", "Application ID naming rules", "google",
      "https://developer.android.com/build/configure-app-module"),
 ]
@@ -361,7 +379,11 @@ def main():
     missing = [k for k in ATOMS if k not in by_id]
     if missing:
         raise SystemExit(f"unknown catalog ids: {missing}")
+    d["items"] = [i for i in d["items"] if i["id"] not in REMOVE_ITEMS]
+    by_id = {i["id"]: i for i in d["items"]}
     for iid, atoms in ATOMS.items():
+        if iid in REMOVE_ITEMS:
+            continue
         it = by_id[iid]
         it["atoms"] = []
         classes = {x[1] for x in atoms}
@@ -369,6 +391,8 @@ def main():
             a = {"id": f"{iid}#{n}", "text": text, "class": CLASS[cls], "rules": rules}
             if reason:
                 a["reason"] = reason
+            if a["id"] in DUPLICATES:
+                a["duplicate_of"] = DUPLICATES[a["id"]]
             if cls == "N" and not reason:
                 raise SystemExit(f"{a['id']}: not_checkable needs a reason")
             it["atoms"].append(a)

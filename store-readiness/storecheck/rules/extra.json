@@ -1359,6 +1359,19 @@
    "fix": "The bundle ID string must contain only alphanumeric characters (A-Z, a-z, 0-9), hyphens and periods, and must match the bundle ID entered in App Store Connect.",
    "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "play.debuggable_gradle",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "blocker",
+   "title": "Release build type is debuggable",
+   "check": {
+    "type": "android_gradle_release_debuggable"
+   },
+   "fix": "Remove debuggable true (isDebuggable = true in Kotlin) from the release build type; Google Play rejects debuggable builds.",
+   "source": "https://developer.android.com/studio/publish/preparing",
+   "verified": "2026-11-28 (same page as play.debuggable)"
   }
  ]
 }

@@ -169,7 +169,7 @@ The score is only useful if it cannot be improved by changing the ruler.
 - **Catalog completeness is not measurable.** It is anchored to the stores' own numbering, but the Google side and
   the technical list are only as complete as the pages read. Mitigation: audit it against the stores' indexes at each
   review.
-- **Classification and labels are one reviewer's judgment**, recorded with reasons. A second reviewer should audit them.
+- **Classification and labels are one reviewer's judgment**, recorded with reasons. The atoms got a first audit on 2026-11-28 (`ATOM_AUDIT.md`: 8 findings, 11 atoms corrected) by the same reviewer; a person should repeat it.
 - **The real corpus is 31 apps** across 13 stacks (two or more per stack). Single-reviewer labels; most findings on the newer stacks are advisory.
 - **OS observation is a hand-edited list** (`observations.json`), now backed by a CI run link. Windows failed unnoticed for four pushes because the scorecard did not read CI; the list should be replaced by the CI result.
 - **No store decisions are in the benchmark.** Precision is measured against the source code, not against what a
