@@ -467,6 +467,24 @@ class FixPatches(Base):
         self.assertNotIn("apple.apple_pay_entitlement", {f.rule_id for f in after})
         self.assertIn("merchant.TODO", (self.root / "App/App.entitlements").read_text(encoding="utf-8"))
 
+    def test_cleartext_network_config_is_tightened(self):
+        self.w("app/src/main/AndroidManifest.xml", f'<manifest {NS}><application android:label="x"/></manifest>')
+        self.w("app/src/main/res/xml/network_security_config.xml",
+               '<network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>')
+        before, after, _ = self.apply_and_rescan("google")
+        self.assertIn("play.cleartext_config", {f.rule_id for f in before})
+        self.assertNotIn("play.cleartext_config", {f.rule_id for f in after})
+
+    def test_push_entitlement_is_added_to_an_existing_entitlements_file(self):
+        self.w("App/Info.plist", plist("<key>UILaunchScreen</key><dict/>"))
+        self.w("App.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;\n")
+        self.w("App/A.entitlements", '<?xml version="1.0"?><plist version="1.0"><dict></dict></plist>')
+        self.w("src/p.swift", "UIApplication.shared.registerForRemoteNotifications()")
+        before, after, _ = self.apply_and_rescan("apple")
+        self.assertIn("apple.push_entitlement", {f.rule_id for f in before})
+        self.assertNotIn("apple.push_entitlement", {f.rule_id for f in after})
+        self.assertIn("aps-environment", (self.root / "App/A.entitlements").read_text(encoding="utf-8"))
+
     def test_never_edits_files_and_reports_what_it_skips(self):
         from storecheck import fixes
         self.w("app/src/main/AndroidManifest.xml", f'<manifest {NS}><application/></manifest>')

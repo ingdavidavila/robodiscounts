@@ -17,7 +17,7 @@ from .engine import Finding, load_rules
 FIXABLE_RULES = {"play.debuggable", "play.target_sdk", "play.exported_missing", "apple.deployment_target",
                  "apple.usage_strings", "apple.launch_screen", "apple.version_keys", "apple.export_compliance",
                  "apple.ats", "play.cleartext", "play.ads_location_only", "apple.settings_deeplink",
-                 "apple.apple_pay_entitlement"}
+                 "apple.apple_pay_entitlement", "play.cleartext_config", "apple.push_entitlement"}
 # Fixes that change behavior are generated only when a check shows the change is harmless:
 #   cleartext / ATS: only when no plain-http URL appears in the project;
 #   export compliance: only when no encryption code or library appears in the project;
@@ -238,6 +238,27 @@ def build_fixes(project: Project, findings: list[Finding]) -> tuple[Edits, list[
                     skipped.append(f"{f.rule_id}: {rel} (the link is built differently; use UIApplication.openSettingsURLString)")
             if not changed and not any(x.startswith(f.rule_id) for x in skipped):
                 skipped.append(f"{f.rule_id}: {f.location}")
+        elif f.rule_id == "play.cleartext_config":
+            t = ed.get(f.location)
+            new = re.sub(r'(<base-config[^>]*cleartextTrafficPermitted\s*=\s*")true(")', r"\1false\2", t) if t else None
+            if not new or new == t:
+                skipped.append(f"{f.rule_id}: {f.location}")
+            elif project.find_in_files(_HTTP_URL, None, limit=1):
+                skipped.append(f"{f.rule_id}: {f.location} (plain http:// URLs found; use domain-config for those domains instead)")
+            else:
+                ed.set(f.location, new)
+        elif f.rule_id == "apple.push_entitlement":
+            done_any = False
+            for rel in [l for l, _ in project.entitlements if l.endswith(".entitlements")]:
+                t = ed.get(rel)
+                if t is None or "</dict>" not in t or "aps-environment" in t:
+                    continue
+                i = t.rfind("</dict>")
+                # Xcode replaces "development" with "production" when it signs for distribution
+                ed.set(rel, t[:i] + "\t<key>aps-environment</key>\n\t<string>development</string>\n" + t[i:])
+                done_any = True
+            if not done_any:
+                skipped.append(f"{f.rule_id}: {f.location} (no .entitlements file to add aps-environment to)")
         elif f.rule_id == "apple.apple_pay_entitlement":
             files = [l for l, _ in project.entitlements if l.endswith(".entitlements")]
             done_any = False

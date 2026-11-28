@@ -73,13 +73,26 @@ structure, not from what the tool already does:
 - Google Play's Policy Center topics plus the specific Play policies read so far,
 - Apple and Android technical requirements outside those lists (privacy manifest, deployment target, target API ...).
 
+Items that have rules are split into **atoms**: single requirements, each one sentence of the store's text with its
+own class (`framework/atomize.py` holds the split and its reasons; the scorecard counts atoms where an item has them,
+else the item). Atomizing was the owner's choice on 2026-11-28 after the partial-credit ceiling showed that notes
+could not reach the gate.
+
+What `automated` means (the line is drawn here so the number is not read as "always checked"): a deterministic rule
+decides the atom **exactly** from what a source project or built artifact holds (a manifest key, a Gradle value, a
+plist type, a file size). If the rule first has to *guess that the app does something* from text signals (uses the
+camera, shows ads, has a web wrapper, calls push), or only sees part of the evidence, the atom is `partial`. A rule
+that only says "this policy area applies" decides no condition, so the conditions are `not_checkable`. Applying the
+looser reading (signal-triggered checks count as automated) would have given D1 about 85% instead of 80%; that gap is
+a definition, so it is stated here.
+
 Each item has a class:
 
 | Class | Weight | Meaning |
 |---|---|---|
 | `automated` | 1.0 | deterministic rule covering the whole statically testable requirement |
 | `partial` | 0.5 | rule or hint covers part of it (heuristic, narrower scope, or draft only) |
-| `unmapped` | 0 | statically checkable in principle, not built yet |
+| `unmapped` | 0 | statically checkable in principle, not built yet (a to-do list; 0 right now) |
 | `not_checkable` | excluded from static coverage | needs a human, console or running app; **a reason is required** |
 | `out_of_scope` | excluded everywhere | applies only to platforms the goal excludes (tvOS, Mac App Store); **a reason is required** |
 

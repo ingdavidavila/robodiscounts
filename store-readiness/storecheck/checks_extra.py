@@ -542,6 +542,31 @@ def apple_ads_in_extensions(p: Project, a: dict):
     return out
 
 
+_PBX_NATIVE = re.compile(r"\w{24}\s*/\*\s*([^*]*?)\s*\*/\s*=\s*\{\s*isa = PBXNativeTarget;(.*?)\n\t\t\};", re.S)
+
+
+def apple_ads_in_extensions_spm(p: Project, a: dict):
+    """Ad SDKs added as Swift packages to an extension target (the Podfile version of this check reads CocoaPods)."""
+    if not p.has_ios:
+        return []
+    ad = re.compile(a["ad_pods"])
+    out = []
+    for f in p.config_files:
+        if f.name != "project.pbxproj":
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for m in _PBX_NATIVE.finditer(text):
+            name, body = m.group(1), m.group(2)
+            if "app-extension" not in body and "watchkit" not in body.lower() and "app-clip" not in body.lower() \
+                    and not re.search(a["extension_targets"], name):
+                continue
+            deps = re.search(r"packageProductDependencies = \((.*?)\);", body, re.S)
+            for d in re.findall(r"/\*\s*([^*]+?)\s*\*/", deps.group(1)) if deps else []:
+                if ad.search(d):
+                    out.append((f.relative_to(p.root).as_posix(), f"ad SDK package '{d}' is in the extension target '{name}'"))
+    return out
+
+
 def apple_health_data_ads(p: Project, a: dict):
     if not p.has_ios:
         return []
@@ -649,6 +674,155 @@ def android_ads_combo(p: Project, a: dict):
     return [(where or ad_hit or "(project)", detail)]
 
 
+_REASONS = {
+    "NSPrivacyAccessedAPICategoryFileTimestamp": {"DDA9.1", "C617.1", "3B52.1", "0A2A.1"},
+    "NSPrivacyAccessedAPICategorySystemBootTime": {"35F9.1", "8FFB.1", "3D61.1"},
+    "NSPrivacyAccessedAPICategoryDiskSpace": {"85F4.1", "E174.1", "7D9E.1", "B728.1"},
+    "NSPrivacyAccessedAPICategoryActiveKeyboards": {"3EC4.1", "54BD.1"},
+    "NSPrivacyAccessedAPICategoryUserDefaults": {"CA92.1", "1C8F.1", "C56D.1", "AC6B.1"},
+}
+
+
+def apple_reason_codes_valid(p: Project, a: dict):
+    """Each declared required-reason category must be one Apple lists, with at least one reason from that category's list."""
+    out = []
+    for label, d in p.privacy_manifests:
+        for ent in d.get("NSPrivacyAccessedAPITypes", []) if isinstance(d, dict) else []:
+            if not isinstance(ent, dict):
+                continue
+            cat = ent.get("NSPrivacyAccessedAPIType")
+            reasons = ent.get("NSPrivacyAccessedAPITypeReasons") or []
+            if cat not in _REASONS:
+                out.append((label, f"unknown required-reason category {cat!r}"))
+            elif not reasons:
+                out.append((label, f"{cat} is declared with no reason"))
+            else:
+                bad = [r for r in reasons if r not in _REASONS[cat]]
+                if bad:
+                    out.append((label, f"{', '.join(map(str, bad))} is not a reason Apple lists for {cat}"))
+    return out
+
+
+_WEAK_STRING = re.compile(r"(?i)^\W*(todo|tbd|fixme|placeholder|lorem|xxx+|test|description|usage|string|n/?a|none)\b")
+
+
+def apple_usage_string_quality(p: Project, a: dict):
+    """Purpose strings must clearly and completely describe the use of the data: flag empty and placeholder strings."""
+    out = []
+    for label, d in p.plists:
+        if label in p.synthetic_plists:
+            continue
+        for k, v in d.items():
+            if not (k.endswith("UsageDescription") and isinstance(v, str)):
+                continue
+            t = v.strip()
+            if not t:
+                out.append((label, f"{k} is empty"))
+            elif len(t) < 8 or _WEAK_STRING.search(t) or t == k:
+                out.append((label, f"{k} is a placeholder or too short to explain the use: {t[:50]!r}"))
+    return out
+
+
+def android_cleartext_config(p: Project, a: dict):
+    """A network security config that permits cleartext traffic for every domain."""
+    out = []
+    for name, text, _lock in p.texts:
+        base = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        if "network_security_config" not in base and "networksecurityconfig" not in base:
+            continue
+        low = "/" + name.replace("\\", "/").lower()
+        if "/debug/" in low or "/androidtest/" in low:
+            continue                      # debug and test variants are not shipped
+        if re.search(r"<base-config[^>]*cleartextTrafficPermitted\s*=\s*\"true\"", text):
+            out.append((name, "base-config permits cleartext traffic for every domain"))
+    return out
+
+
+def play_screenshot_sizes(p: Project, a: dict):
+    """Play phone screenshots: PNG or JPEG, up to 8 MB, each side between 320 and 3,840 px."""
+    out = []
+    for f in p.screenshots:
+        rel = f.relative_to(p.root)
+        if not (_is_android_listing(rel) and "phonescreenshots" in str(rel).lower()):
+            continue
+        size = image_size(f)
+        if size and (min(size) < a["min_px"] or max(size) > a["max_px"]):
+            out.append((rel.as_posix(), f"{size[0]}x{size[1]}: each side must be {a['min_px']} to {a['max_px']} px"))
+        try:
+            if f.stat().st_size > a["max_bytes"]:
+                out.append((rel.as_posix(), f"{f.stat().st_size // (1024 * 1024)} MB, limit {a['max_bytes'] // (1024 * 1024)} MB"))
+        except OSError:
+            pass
+    return out
+
+
+def apple_privacy_manifest_consistency(p: Project, a: dict):
+    """PrivacyInfo.xcprivacy keys have the documented types, and tracking and tracking domains agree.
+
+    Apple: NSPrivacyTracking is a Boolean; when true, NSPrivacyTrackingDomains must list the domains; the domains
+    list takes effect when NSPrivacyTracking is true."""
+    out = []
+    for label, d in p.privacy_manifests:
+        if not isinstance(d, dict):
+            continue
+        tracking, domains = d.get("NSPrivacyTracking"), d.get("NSPrivacyTrackingDomains")
+        if "NSPrivacyTracking" in d and not isinstance(tracking, bool):
+            out.append((label, "NSPrivacyTracking must be a Boolean"))
+        if "NSPrivacyTrackingDomains" in d and not (isinstance(domains, list) and all(isinstance(x, str) for x in domains)):
+            out.append((label, "NSPrivacyTrackingDomains must be an array of strings"))
+        for key in ("NSPrivacyCollectedDataTypes", "NSPrivacyAccessedAPITypes"):
+            if key in d and not (isinstance(d[key], list) and all(isinstance(x, dict) for x in d[key])):
+                out.append((label, f"{key} must be an array of dictionaries"))
+        if tracking is True and not domains:
+            out.append((label, "NSPrivacyTracking is true but NSPrivacyTrackingDomains lists no domains"))
+        if tracking is not True and isinstance(domains, list) and domains:
+            out.append((label, "NSPrivacyTrackingDomains lists domains but NSPrivacyTracking is not true"))
+    return out
+
+
+_APP_ID_RX = re.compile(r"\bapplicationId\s*(?:=\s*)?[\"']([^\"'$+]+)[\"']")
+_APP_ID_OK = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
+_BUNDLE_OK = re.compile(r"^[A-Za-z0-9.\-]+$")
+
+
+def android_application_id(p: Project, a: dict):
+    """applicationId: at least two segments, each starting with a letter, characters [A-Za-z0-9_] only."""
+    out = []
+    for rel, text in p.sdk_sources:
+        if not rel.replace("\\", "/").rsplit("/", 1)[-1] in ("build.gradle", "build.gradle.kts"):
+            continue
+        for m in _APP_ID_RX.finditer(text):
+            if not _APP_ID_OK.match(m.group(1).strip()):
+                out.append((rel, f"application ID {m.group(1).strip()!r} breaks the naming rules"))
+    return out
+
+
+def apple_bundle_id_format(p: Project, a: dict):
+    """CFBundleIdentifier: only letters, digits, hyphens and periods."""
+    out = []
+    for label, d in p.plists:
+        v = d.get("CFBundleIdentifier")
+        if label in p.synthetic_plists or not isinstance(v, str) or "$" in v:
+            continue
+        if not _BUNDLE_OK.match(v.strip()):
+            out.append((label, f"bundle ID {v.strip()!r} has characters other than letters, digits, hyphens and periods"))
+    return out
+
+
+def placeholder_content(p: Project, a: dict):
+    """Placeholder text left in store listing files (App Review 2.1 asks for it to be scrubbed).
+
+    App resources are not searched: design-time text (tools:text, storyboards, demos, storybooks) is common in
+    shipped apps' source and would drown the signal."""
+    out = []
+    rx = re.compile(a["pattern"])
+    for f in p.listing_files:
+        t = f.read_text(encoding="utf-8", errors="ignore")
+        if rx.search(t) or re.search(r"(?im)^\s*(todo|tbd|fixme)\b", t):
+            out.append((f.relative_to(p.root).as_posix(), "store listing text contains placeholder text"))
+    return out
+
+
 def apple_pay_entitlement(p: Project, a: dict):
     """Apple Pay code needs the merchant-ID entitlement; the missing-entitlement case is statically decidable."""
     if not p.has_ios_project and not p.plists:
@@ -702,7 +876,9 @@ CHECKS_EXTRA = {f.__name__: f for f in (
     apple_ads_in_extensions, apple_health_data_ads, both_kids_third_party_sdks, apple_vpn_app,
     apple_screen_recording_consent, both_remote_web_content, play_webview_js_interface,
     apple_required_reason_api, apple_third_party_sdk_manifest, apple_private_api, apple_web_engine,
-    apple_ipad_support, apple_iap_restore, ios_signal_note, apple_pay_entitlement, android_ads_combo,
+    apple_ipad_support, apple_iap_restore, ios_signal_note, apple_pay_entitlement, android_ads_combo, apple_ads_in_extensions_spm, placeholder_content, apple_privacy_manifest_consistency, android_application_id,
+    apple_bundle_id_format,
+    apple_reason_codes_valid, apple_usage_string_quality, android_cleartext_config, play_screenshot_sizes,
     android_exported_missing, android_fgs_type_missing, android_release_debug_signing, ios_app_icon,
     ios_launch_screen, ios_deployment_target, ios_xcode_version, ios_push_entitlement, ios_background_modes,
     payments_without_iap, listing_limits, listing_screenshots, privacy_policy, ugc_without_moderation)}

@@ -167,3 +167,10 @@ targeted finding disappeared, none was introduced.
 Known gaps: the new Play Ads and Apple note rules fire on few or no real apps (the Ads rules on none), so their
 precision is untested; Godot iOS `privacy/*` option to Info.plist key names and MAUI manifest-versus-target-framework
 precedence are assumptions; AppsFlyer, Branch, Amplitude, Segment and PostHog data mappings are not verified.
+
+Atomization follow-up (2026-11-28): defect 43. Rocket.Chat's `android/app/src/debug/res/xml/network_security_config.xml`
+(cleartext allowed) was reported for the shipped app; debug and androidTest resources are not shipped and are now
+skipped. Mattermost's main network security config (`base-config cleartextTrafficPermitted="true"`, referenced by the
+main manifest) is a true finding. A placeholder-text search of app resources was dropped before it was recorded: on the
+31 real apps it matched only design-time text (`tools:text`, storyboards, demos, storybooks), so the rule reads store
+listing files only.

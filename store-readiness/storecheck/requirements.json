@@ -90,7 +90,43 @@
    "rules": [
     "both.ugc_moderation"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.1.2#1",
+     "text": "Apps with user-generated content provide a method for filtering objectionable material",
+     "class": "partial",
+     "rules": [
+      "both.ugc_moderation"
+     ],
+     "reason": "looks for filter code by name; cannot judge how good the filter is"
+    },
+    {
+     "id": "apple.guideline.1.2#2",
+     "text": "Apps with user-generated content provide a way to report offensive content with timely responses",
+     "class": "partial",
+     "rules": [
+      "both.ugc_moderation"
+     ],
+     "reason": "looks for report code by name; response time needs a person"
+    },
+    {
+     "id": "apple.guideline.1.2#3",
+     "text": "Apps with user-generated content let users block abusive users",
+     "class": "partial",
+     "rules": [
+      "both.ugc_moderation"
+     ],
+     "reason": "looks for block code by name"
+    },
+    {
+     "id": "apple.guideline.1.2#4",
+     "text": "Published contact information is easily accessible",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.1.2.1",
@@ -101,7 +137,16 @@
    "rules": [
     "both.ugc_moderation"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.1.2.1#1",
+     "text": "Apps with creator content restricted by age identify age-restricted content",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.1.3",
@@ -112,7 +157,25 @@
    "rules": [
     "both.kids_third_party_sdks"
    ],
-   "reason": "child-directed signals plus known analytics/ad SDKs; the Kids Category itself is chosen in App Store Connect"
+   "reason": "child-directed signals plus known analytics/ad SDKs; the Kids Category itself is chosen in App Store Connect",
+   "atoms": [
+    {
+     "id": "apple.guideline.1.3#1",
+     "text": "Kids Category apps do not include third-party analytics or advertising",
+     "class": "partial",
+     "rules": [
+      "both.kids_third_party_sdks"
+     ],
+     "reason": "detects known SDKs next to child-directed signals; the Kids Category itself is chosen in App Store Connect"
+    },
+    {
+     "id": "apple.guideline.1.3#2",
+     "text": "Kids Category apps do not link out of the app or offer purchases without a parental gate",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.1.4",
@@ -187,7 +250,32 @@
     "apple.ats",
     "play.cleartext"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.1.6#1",
+     "text": "Apps use industry-standard encryption for data in transit (no arbitrary insecure loads)",
+     "class": "automated",
+     "rules": [
+      "apple.ats"
+     ]
+    },
+    {
+     "id": "apple.guideline.1.6#2",
+     "text": "Android apps do not allow cleartext traffic",
+     "class": "automated",
+     "rules": [
+      "play.cleartext"
+     ]
+    },
+    {
+     "id": "apple.guideline.1.6#3",
+     "text": "Apps secure user data on the device and on servers",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a security review"
+    }
+   ]
   },
   {
    "id": "apple.guideline.1.7",
@@ -203,9 +291,29 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "App Completeness (a) Submissions to App Review, including apps you make available for pre-",
-   "class": "not_checkable",
-   "rules": [],
-   "reason": "app completeness needs running the app"
+   "class": "partial",
+   "rules": [
+    "both.placeholder_content"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.1#1",
+     "text": "Placeholder text, empty websites and other temporary content are scrubbed before submission",
+     "class": "partial",
+     "rules": [
+      "both.placeholder_content"
+     ],
+     "reason": "finds lorem ipsum and TODO placeholders in store listing files only (design-time text in app resources is too common to search); empty websites and other temporary content need a person"
+    },
+    {
+     "id": "apple.guideline.2.1#2",
+     "text": "The app was tested on-device and includes demo account details if it has a login",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app and the console"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.2",
@@ -243,7 +351,25 @@
    "rules": [
     "listing.apple_screenshots"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.3.3#1",
+     "text": "Screenshots show the app in use and use accepted sizes",
+     "class": "automated",
+     "rules": [
+      "listing.apple_screenshots"
+     ],
+     "reason": "checks the sizes of fastlane screenshot folders"
+    },
+    {
+     "id": "apple.guideline.2.3.3#2",
+     "text": "Screenshots show the app in use, not only title art or a login screen",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.3.4",
@@ -272,7 +398,16 @@
    "rules": [
     "rating_hints"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.3.6#1",
+     "text": "The age rating questions are answered honestly",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "answers live in App Store Connect; the tool only gives hints (rating_hints)"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.3.7",
@@ -283,7 +418,25 @@
    "rules": [
     "listing.apple_text_limits"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.3.7#1",
+     "text": "App name is at most 30 characters, subtitle at most 30, promotional text at most 170, description at most 4000, keywords at most 100 bytes",
+     "class": "automated",
+     "rules": [
+      "listing.apple_text_limits"
+     ],
+     "reason": "checks fastlane metadata files"
+    },
+    {
+     "id": "apple.guideline.2.3.7#2",
+     "text": "Metadata has no trademarks, pricing or misleading terms",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.3.8",
@@ -357,7 +510,25 @@
    "rules": [
     "apple.ipad_support"
    ],
-   "reason": "device-family setting only"
+   "reason": "device-family setting only",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.4.1#1",
+     "text": "iPhone apps run on iPad where possible (device family setting)",
+     "class": "automated",
+     "rules": [
+      "apple.ipad_support"
+     ],
+     "reason": "setting check"
+    },
+    {
+     "id": "apple.guideline.2.4.1#2",
+     "text": "The app is usable on iPad when it claims support",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.4.2",
@@ -386,7 +557,24 @@
    "rules": [
     "apple.settings_deeplink"
    ],
-   "reason": "detects Settings opened through private URL schemes; whether a setting change is unrelated to the app's function needs review"
+   "reason": "detects Settings opened through private URL schemes; whether a setting change is unrelated to the app's function needs review",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.4.4#1",
+     "text": "Apps do not open Settings through private URL schemes",
+     "class": "automated",
+     "rules": [
+      "apple.settings_deeplink"
+     ]
+    },
+    {
+     "id": "apple.guideline.2.4.4#2",
+     "text": "Apps do not suggest restarting the device or changing system settings unrelated to the app",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.4.5",
@@ -406,7 +594,25 @@
    "rules": [
     "apple.private_api"
    ],
-   "reason": "detects references to PrivateFrameworks only"
+   "reason": "detects references to PrivateFrameworks only",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.1#1",
+     "text": "Apps do not link private frameworks",
+     "class": "automated",
+     "rules": [
+      "apple.private_api"
+     ],
+     "reason": "checks references to PrivateFrameworks"
+    },
+    {
+     "id": "apple.guideline.2.5.1#2",
+     "text": "Apps do not call undocumented private API symbols",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a list of private symbols, which Apple does not publish, and code analysis, which this tool does not do"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.2",
@@ -417,7 +623,25 @@
    "rules": [
     "apple.downloaded_code"
    ],
-   "reason": "detects over-the-air code update libraries; cannot tell whether downloaded code changes the app's features, and cannot check data written outside the container"
+   "reason": "detects over-the-air code update libraries; cannot tell whether downloaded code changes the app's features, and cannot check data written outside the container",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.2#1",
+     "text": "Apps do not include libraries that download and run code changing the app's features",
+     "class": "partial",
+     "rules": [
+      "apple.downloaded_code"
+     ],
+     "reason": "detects known over-the-air update libraries; cannot tell what the downloaded code does"
+    },
+    {
+     "id": "apple.guideline.2.5.2#2",
+     "text": "Apps do not read or write data outside their container",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs code analysis, which this tool does not do"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.3",
@@ -437,16 +661,40 @@
    "rules": [
     "apple.background_modes"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.4#1",
+     "text": "Background modes in Info.plist are used by the app",
+     "class": "partial",
+     "rules": [
+      "apple.background_modes"
+     ],
+     "reason": "detects declared modes with no matching code; libraries can use a mode without visible code"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.5",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps must be fully functional on IPv6-only networks.",
-   "class": "not_checkable",
-   "rules": [],
-   "reason": "IPv6-only behavior needs runtime testing"
+   "class": "partial",
+   "rules": [
+    "apple.ipv4_only"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.5#1",
+     "text": "Apps are fully functional on IPv6-only networks",
+     "class": "partial",
+     "rules": [
+      "apple.ipv4_only"
+     ],
+     "reason": "finds IPv4 address literals and IPv4-only APIs; real IPv6-only behavior needs runtime testing"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.6",
@@ -457,7 +705,18 @@
    "rules": [
     "apple.web_engine"
    ],
-   "reason": "detects known alternative engines only"
+   "reason": "detects known alternative engines only",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.6#1",
+     "text": "Apps that browse the web use the appropriate WebKit framework",
+     "class": "partial",
+     "rules": [
+      "apple.web_engine"
+     ],
+     "reason": "detects known alternative engines only"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.8",
@@ -486,7 +745,23 @@
    "rules": [
     "apple.siri_intents"
    ],
-   "reason": "detects intents and states the conditions; whether intents match the app's function needs review"
+   "reason": "detects intents and states the conditions; whether intents match the app's function needs review",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.11#1",
+     "text": "Apps sign up only for intents they can handle and users would expect",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.2.5.11#2",
+     "text": "Intent vocabulary and phrases in the plist relate to the app",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.12",
@@ -497,7 +772,30 @@
    "rules": [
     "apple.call_blocking"
    ],
-   "reason": "detects call and message filter extensions and states the conditions; cannot check how lists are built or how data is used"
+   "reason": "detects call and message filter extensions and states the conditions; cannot check how lists are built or how data is used",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.12#1",
+     "text": "Call and message blockers only block confirmed spam",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.2.5.12#2",
+     "text": "Blocking features and list criteria are explained in marketing text",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.2.5.12#3",
+     "text": "Data from call and message tools is not used for tracking, profiles or sale",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.13",
@@ -517,7 +815,18 @@
    "rules": [
     "apple.screen_recording_consent"
    ],
-   "reason": "detects screen recording code only"
+   "reason": "detects screen recording code only",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.14#1",
+     "text": "Apps request explicit consent and show a clear indication when recording the screen, camera, microphone or input",
+     "class": "partial",
+     "rules": [
+      "apple.screen_recording_consent"
+     ],
+     "reason": "detects screen recording code only; consent UI needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.15",
@@ -546,7 +855,23 @@
    "rules": [
     "apple.matter_sdk"
    ],
-   "reason": "detects non-Apple Matter components; cannot check pairing flow or CSA certification"
+   "reason": "detects non-Apple Matter components; cannot check pairing flow or CSA certification",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.17#1",
+     "text": "Matter apps use Apple's support framework to start pairing",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.2.5.17#2",
+     "text": "Matter components other than Apple's SDK are certified by the Connectivity Standards Alliance",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.18",
@@ -557,7 +882,41 @@
    "rules": [
     "apple.ads_in_extensions"
    ],
-   "reason": "CocoaPods Podfile targets only"
+   "reason": "CocoaPods Podfile targets only",
+   "atoms": [
+    {
+     "id": "apple.guideline.2.5.18#1",
+     "text": "Display advertising is not placed in extensions (CocoaPods targets)",
+     "class": "automated",
+     "rules": [
+      "apple.ads_in_extensions"
+     ],
+     "reason": "reads Podfile targets"
+    },
+    {
+     "id": "apple.guideline.2.5.18#2",
+     "text": "Display advertising is not placed in extensions (Swift Package Manager targets)",
+     "class": "automated",
+     "rules": [
+      "apple.ads_in_extensions_spm"
+     ],
+     "reason": "reads package product dependencies of extension targets in project.pbxproj"
+    },
+    {
+     "id": "apple.guideline.2.5.18#3",
+     "text": "Display advertising is not placed in extensions (Carthage, manual frameworks)",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "linked frameworks are build output; needs the built app"
+    },
+    {
+     "id": "apple.guideline.2.5.18#4",
+     "text": "Display advertising is limited to the main binary and does not run in App Clips or widgets",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.2.5.19",
@@ -578,7 +937,34 @@
     "both.payments_iap",
     "apple.iap_restore"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.3.1.1#1",
+     "text": "Digital content and features are unlocked with in-app purchase, not other payment methods",
+     "class": "partial",
+     "rules": [
+      "both.payments_iap"
+     ],
+     "reason": "detects payment SDKs without in-app purchase code"
+    },
+    {
+     "id": "apple.guideline.3.1.1#2",
+     "text": "Apps with in-app purchases provide a way to restore them",
+     "class": "partial",
+     "rules": [
+      "apple.iap_restore"
+     ],
+     "reason": "in-app purchase code is detected by text signals"
+    },
+    {
+     "id": "apple.guideline.3.1.1#3",
+     "text": "Apps do not use their own mechanisms to unlock content such as license keys or QR codes",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.3.1.2",
@@ -589,7 +975,23 @@
    "rules": [
     "apple.subscriptions"
    ],
-   "reason": "detects subscription code and states the conditions; period length and value are set in App Store Connect"
+   "reason": "detects subscription code and states the conditions; period length and value are set in App Store Connect",
+   "atoms": [
+    {
+     "id": "apple.guideline.3.1.2#1",
+     "text": "Auto-renewable subscriptions last at least seven days",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested; periods are set in App Store Connect"
+    },
+    {
+     "id": "apple.guideline.3.1.2#2",
+     "text": "Subscriptions provide ongoing value and work on all the user's devices",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.3.1.3",
@@ -618,7 +1020,30 @@
    "rules": [
     "apple.crypto_wallet_mining"
    ],
-   "reason": "detects wallet/mining code and states the obligations; cannot check organization enrollment, licensing or whether mining runs on device"
+   "reason": "detects wallet/mining code and states the obligations; cannot check organization enrollment, licensing or whether mining runs on device",
+   "atoms": [
+    {
+     "id": "apple.guideline.3.1.5#1",
+     "text": "Cryptocurrency wallets are offered by an organization developer",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.3.1.5#2",
+     "text": "Apps do not mine cryptocurrency on the device",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.3.1.5#3",
+     "text": "Exchanges and offerings meet licensing rules",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.3.2",
@@ -665,7 +1090,25 @@
    "rules": [
     "both.remote_web_content"
    ],
-   "reason": "detects remote-website apps (Capacitor, Cordova, single-activity web view) only"
+   "reason": "detects remote-website apps (Capacitor, Cordova, single-activity web view) only",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.2#1",
+     "text": "Apps are not primarily a website wrapper (Capacitor, Cordova, single web view)",
+     "class": "partial",
+     "rules": [
+      "both.remote_web_content"
+     ],
+     "reason": "detects three common wrapper shapes (Capacitor, Cordova, single-activity web view); other wrappers are missed"
+    },
+    {
+     "id": "apple.guideline.4.2#2",
+     "text": "Apps provide lasting entertainment value or utility beyond a web clipping",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.2.1",
@@ -676,7 +1119,16 @@
    "rules": [
     "apple.arkit_experience"
    ],
-   "reason": "detects AR code and states the bar; whether the experience is rich needs a person"
+   "reason": "detects AR code and states the bar; whether the experience is rich needs a person",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.2.1#1",
+     "text": "ARKit apps provide rich, integrated augmented reality experiences",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.2.2",
@@ -687,7 +1139,18 @@
    "rules": [
     "both.remote_web_content"
    ],
-   "reason": "same detection as 4.2"
+   "reason": "same detection as 4.2",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.2.2#1",
+     "text": "Apps are not primarily marketing materials, web clippings or a collection of links",
+     "class": "partial",
+     "rules": [
+      "both.remote_web_content"
+     ],
+     "reason": "detects wrapper shapes only"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.2.6",
@@ -698,7 +1161,16 @@
    "rules": [
     "apple.template_service"
    ],
-   "reason": "detects references to known app-builder services; cannot tell who submits the app"
+   "reason": "detects references to known app-builder services; cannot tell who submits the app",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.2.6#1",
+     "text": "Apps built from a commercialized template are submitted by the content provider",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.2.7",
@@ -709,7 +1181,23 @@
    "rules": [
     "apple.remote_desktop"
    ],
-   "reason": "detects remote-desktop code and states the conditions; cannot check network scope or storefront behavior"
+   "reason": "detects remote-desktop code and states the conditions; cannot check network scope or storefront behavior",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.2.7#1",
+     "text": "Remote desktop clients connect only to a user-owned computer on the local network",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.4.2.7#2",
+     "text": "Remote desktop clients show no storefront and offer no purchases outside in-app purchase",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.3",
@@ -729,7 +1217,23 @@
    "rules": [
     "apple.app_extensions"
    ],
-   "reason": "detects app extensions and states the conditions; cannot check marketing text or extension content"
+   "reason": "detects app extensions and states the conditions; cannot check marketing text or extension content",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.4#1",
+     "text": "Extensions comply with the App Extension Programming Guide",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.4.4#2",
+     "text": "Extensions are disclosed accurately in marketing text and contain no marketing, advertising or purchases",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.4.1",
@@ -740,7 +1244,23 @@
    "rules": [
     "apple.keyboard_extension"
    ],
-   "reason": "detects a keyboard extension and states the obligations; cannot verify full-access independence or button behavior"
+   "reason": "detects a keyboard extension and states the obligations; cannot verify full-access independence or button behavior",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.4.1#1",
+     "text": "Keyboard extensions provide input, a next-keyboard control and work without full access",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.4.4.1#2",
+     "text": "Keyboard extensions do not launch other apps or repurpose keys",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.4.2",
@@ -751,7 +1271,16 @@
    "rules": [
     "apple.safari_extension"
    ],
-   "reason": "detects a Safari extension and states the conditions; cannot test behavior in Safari"
+   "reason": "detects a Safari extension and states the conditions; cannot test behavior in Safari",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.4.2#1",
+     "text": "Safari extensions run on the current Safari and do not interfere with its UI or include misleading code",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.5.1",
@@ -771,7 +1300,25 @@
    "rules": [
     "apple.usage_strings"
    ],
-   "reason": "only the Info.plist usage string for media-library access is checked; the no-payment and user-initiated-playback rules need human review"
+   "reason": "only the Info.plist usage string for media-library access is checked; the no-payment and user-initiated-playback rules need human review",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.5.2#1",
+     "text": "Apps using the media library or MusicKit declare a usage description",
+     "class": "partial",
+     "rules": [
+      "apple.usage_strings"
+     ],
+     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed"
+    },
+    {
+     "id": "apple.guideline.4.5.2#2",
+     "text": "Apple Music playback is user-initiated and the app does not monetize access to Apple Music",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.5.3",
@@ -783,7 +1330,23 @@
     "apple.push_marketing",
     "apple.gamecenter_ids"
    ],
-   "reason": "detects push and Game Center code; spam and harvesting behavior cannot be seen statically"
+   "reason": "detects push and Game Center code; spam and harvesting behavior cannot be seen statically",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.5.3#1",
+     "text": "Apple services are not used to spam, phish or send unsolicited messages",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.4.5.3#2",
+     "text": "Player IDs and aliases are not reverse looked-up or harvested",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.5.4",
@@ -794,7 +1357,23 @@
    "rules": [
     "apple.push_marketing"
    ],
-   "reason": "detects push code and states the conditions; whether pushes are marketing or required cannot be seen statically"
+   "reason": "detects push code and states the conditions; whether pushes are marketing or required cannot be seen statically",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.5.4#1",
+     "text": "Push notifications are not required for the app to function",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.4.5.4#2",
+     "text": "Push notifications are not used for promotions without opt-in and an opt-out",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.5.5",
@@ -805,7 +1384,16 @@
    "rules": [
     "apple.gamecenter_ids"
    ],
-   "reason": "detects Game Center code and states the condition; whether IDs are displayed needs review"
+   "reason": "detects Game Center code and states the condition; whether IDs are displayed needs review",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.5.5#1",
+     "text": "Game Center Player IDs are used as the Game Center terms allow and are not displayed",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.5.6",
@@ -825,7 +1413,16 @@
    "rules": [
     "apple.emulator_or_mini_apps"
    ],
-   "reason": "detects emulator libraries and states the conditions; the sub-rules 4.7.1 to 4.7.5 need review"
+   "reason": "detects emulator libraries and states the conditions; the sub-rules 4.7.1 to 4.7.5 need review",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.7#1",
+     "text": "Apps that host mini apps, games, plug-ins or emulators meet the conditions in 4.7.1 to 4.7.5",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.7.1",
@@ -881,7 +1478,18 @@
    "rules": [
     "apple.sign_in_with_apple"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.8#1",
+     "text": "Apps with third-party sign-in also offer an equivalent privacy-focused login such as Sign in with Apple",
+     "class": "partial",
+     "rules": [
+      "apple.sign_in_with_apple"
+     ],
+     "reason": "detects third-party login SDKs without Sign in with Apple; exemptions need a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.9",
@@ -892,7 +1500,24 @@
    "rules": [
     "apple.apple_pay_entitlement"
    ],
-   "reason": "entitlement presence for Apple Pay code is checked; the disclosure and branding requirements need review"
+   "reason": "entitlement presence for Apple Pay code is checked; the disclosure and branding requirements need review",
+   "atoms": [
+    {
+     "id": "apple.guideline.4.9#1",
+     "text": "Apple Pay code has the merchant ID entitlement",
+     "class": "automated",
+     "rules": [
+      "apple.apple_pay_entitlement"
+     ]
+    },
+    {
+     "id": "apple.guideline.4.9#2",
+     "text": "Apple Pay apps show all material purchase information before the sale and use Apple Pay branding correctly",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "apple.guideline.4.10",
@@ -914,7 +1539,52 @@
     "both.privacy_policy",
     "apple.account_deletion"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.1.1#1",
+     "text": "Apps that use a protected resource declare a purpose string for it",
+     "class": "partial",
+     "rules": [
+      "apple.usage_strings"
+     ],
+     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed"
+    },
+    {
+     "id": "apple.guideline.5.1.1#2",
+     "text": "Purpose strings are specific, not empty or placeholders",
+     "class": "automated",
+     "rules": [
+      "apple.usage_string_quality"
+     ],
+     "reason": "flags empty, short and placeholder strings; whether a string is clear and complete needs a person"
+    },
+    {
+     "id": "apple.guideline.5.1.1#3",
+     "text": "Apps with data collection link a privacy policy",
+     "class": "partial",
+     "rules": [
+      "both.privacy_policy"
+     ],
+     "reason": "finds a link in code, config and listing files; cannot see the store console field"
+    },
+    {
+     "id": "apple.guideline.5.1.1#4",
+     "text": "Apps that allow account creation also allow account deletion",
+     "class": "partial",
+     "rules": [
+      "apple.account_deletion"
+     ],
+     "reason": "heuristic on sign-up code without deletion code"
+    },
+    {
+     "id": "apple.guideline.5.1.1#5",
+     "text": "Apps collect only data relevant to the app and let users opt out",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.1.2",
@@ -925,7 +1595,18 @@
    "rules": [
     "privacy_draft.tracking"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.1.2#1",
+     "text": "Apps do not track users without permission through App Tracking Transparency",
+     "class": "partial",
+     "rules": [
+      "privacy_draft.tracking"
+     ],
+     "reason": "flags likely tracking SDKs in the privacy draft; the tracking prompt itself is not checked"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.1.3",
@@ -936,7 +1617,18 @@
    "rules": [
     "apple.health_data_ads"
    ],
-   "reason": "detects health APIs next to an ad SDK; cannot see what data reaches it"
+   "reason": "detects health APIs next to an ad SDK; cannot see what data reaches it",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.1.3#1",
+     "text": "Health data from health APIs is not used for advertising or data mining",
+     "class": "partial",
+     "rules": [
+      "apple.health_data_ads"
+     ],
+     "reason": "detects health APIs next to an ad SDK; cannot see what data reaches it"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.1.4",
@@ -947,7 +1639,18 @@
    "rules": [
     "both.kids_third_party_sdks"
    ],
-   "reason": "same detection as 1.3"
+   "reason": "same detection as 1.3",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.1.4#1",
+     "text": "Apps for kids do not include third-party analytics or advertising",
+     "class": "partial",
+     "rules": [
+      "both.kids_third_party_sdks"
+     ],
+     "reason": "same detection as 1.3"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.1.5",
@@ -958,7 +1661,18 @@
    "rules": [
     "apple.usage_strings"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.1.5#1",
+     "text": "Location services are used only when directly relevant and carry a purpose string",
+     "class": "partial",
+     "rules": [
+      "apple.usage_strings"
+     ],
+     "reason": "purpose string checked; relevance needs a person"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.2",
@@ -1068,7 +1782,23 @@
    "rules": [
     "apple.vpn_app"
    ],
-   "reason": "detects VPN code and states the obligations; cannot check account type or declarations"
+   "reason": "detects VPN code and states the obligations; cannot check account type or declarations",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.4#1",
+     "text": "VPN apps use NEVPNManager and are offered by organizations",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.5.4#2",
+     "text": "VPN apps declare data collected before any purchase or use and do not sell it",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.5",
@@ -1079,7 +1809,23 @@
    "rules": [
     "apple.mdm"
    ],
-   "reason": "detects MDM code and profiles and states the conditions; cannot check the developer's organization type or Apple's approval"
+   "reason": "detects MDM code and profiles and states the conditions; cannot check the developer's organization type or Apple's approval",
+   "atoms": [
+    {
+     "id": "apple.guideline.5.5#1",
+     "text": "MDM apps request the capability from Apple and are offered by eligible organizations",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    },
+    {
+     "id": "apple.guideline.5.5#2",
+     "text": "MDM apps declare data collected on a screen before any purchase or use",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the rule only detects that this area applies; the condition itself is not tested"
+    }
+   ]
   },
   {
    "id": "apple.guideline.5.6",
@@ -1136,7 +1882,19 @@
     "play.target_sdk",
     "play.target_sdk_unknown"
    ],
-   "reason": "source Gradle files, version catalogs, Expo/Unity/Cordova config, and built APK/AAB manifests (a missing target equals minSdk; for bundles only the base module is compared, an assumption)"
+   "reason": "source Gradle files, version catalogs, Expo/Unity/Cordova config, and built APK/AAB manifests (a missing target equals minSdk; for bundles only the base module is compared, an assumption)",
+   "atoms": [
+    {
+     "id": "google.target_api#1",
+     "text": "The app targets the required API level or higher",
+     "class": "automated",
+     "rules": [
+      "play.target_sdk",
+      "play.target_sdk_unknown"
+     ],
+     "reason": "source Gradle, version catalogs, Expo, Unity, Cordova and MAUI config, and built APK and AAB manifests"
+    }
+   ]
   },
   {
    "id": "google.app_bundle",
@@ -1147,7 +1905,18 @@
    "rules": [
     "play.aab"
    ],
-   "reason": "checks that an AAB accompanies an APK; cannot see what is uploaded to the Play Console"
+   "reason": "checks that an AAB accompanies an APK; cannot see what is uploaded to the Play Console",
+   "atoms": [
+    {
+     "id": "google.app_bundle#1",
+     "text": "New apps are published as Android App Bundles",
+     "class": "partial",
+     "rules": [
+      "play.aab"
+     ],
+     "reason": "checks that an AAB accompanies an APK; cannot see what is uploaded to the Play Console"
+    }
+   ]
   },
   {
    "id": "google.page_size_16kb",
@@ -1158,7 +1927,18 @@
    "rules": [
     "play.16kb"
    ],
-   "reason": "APK, AAB and repo native libraries (arm64-v8a and x86_64); other ABIs are not required"
+   "reason": "APK, AAB and repo native libraries (arm64-v8a and x86_64); other ABIs are not required",
+   "atoms": [
+    {
+     "id": "google.page_size_16kb#1",
+     "text": "64-bit native libraries are aligned for 16 KB pages",
+     "class": "automated",
+     "rules": [
+      "play.16kb"
+     ],
+     "reason": "APK, AAB and repo Android libraries (arm64-v8a, x86_64)"
+    }
+   ]
   },
   {
    "id": "google.exported",
@@ -1169,7 +1949,24 @@
    "rules": [
     "play.exported_missing"
    ],
-   "reason": "complete for built APK and AAB manifests; a source-only scan misses components merged in from libraries"
+   "reason": "complete for built APK and AAB manifests; a source-only scan misses components merged in from libraries",
+   "atoms": [
+    {
+     "id": "google.exported#1",
+     "text": "Components with an intent filter in the app's own manifest declare android:exported",
+     "class": "automated",
+     "rules": [
+      "play.exported_missing"
+     ]
+    },
+    {
+     "id": "google.exported#2",
+     "text": "Components merged in from libraries declare android:exported",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the merged manifest; checked when a built APK or AAB is supplied"
+    }
+   ]
   },
   {
    "id": "google.fgs_types",
@@ -1180,7 +1977,18 @@
    "rules": [
     "play.fgs_type"
    ],
-   "reason": "heuristic: cannot tell which services run in the foreground"
+   "reason": "heuristic: cannot tell which services run in the foreground",
+   "atoms": [
+    {
+     "id": "google.fgs_types#1",
+     "text": "Foreground services declare a foreground service type",
+     "class": "partial",
+     "rules": [
+      "play.fgs_type"
+     ],
+     "reason": "heuristic: cannot tell which services run in the foreground"
+    }
+   ]
   },
   {
    "id": "google.signing",
@@ -1191,7 +1999,18 @@
    "rules": [
     "play.release_debug_signing"
    ],
-   "reason": "debug-key check only"
+   "reason": "debug-key check only",
+   "atoms": [
+    {
+     "id": "google.signing#1",
+     "text": "Release builds are not signed with the debug key",
+     "class": "automated",
+     "rules": [
+      "play.release_debug_signing"
+     ],
+     "reason": "debug-key check on Gradle files"
+    }
+   ]
   },
   {
    "id": "google.debuggable",
@@ -1202,7 +2021,17 @@
    "rules": [
     "play.debuggable"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.debuggable#1",
+     "text": "Release builds are not debuggable",
+     "class": "automated",
+     "rules": [
+      "play.debuggable"
+     ]
+    }
+   ]
   },
   {
    "id": "google.restricted_permissions",
@@ -1213,7 +2042,18 @@
    "rules": [
     "play.sensitive_permissions"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.restricted_permissions#1",
+     "text": "Restricted permissions (SMS, call log, all files, background location and others) have a permitted use",
+     "class": "partial",
+     "rules": [
+      "play.sensitive_permissions"
+     ],
+     "reason": "flags the permissions; the permitted-use declaration is made in Play Console"
+    }
+   ]
   },
   {
    "id": "google.data_safety",
@@ -1224,7 +2064,18 @@
    "rules": [
     "privacy_draft"
    ],
-   "reason": "draft only; 11 of 26 SDK groups verified"
+   "reason": "draft only; 11 of 26 SDK groups verified",
+   "atoms": [
+    {
+     "id": "google.data_safety#1",
+     "text": "The Data safety form matches the data the app and its SDKs collect",
+     "class": "partial",
+     "rules": [
+      "privacy_draft"
+     ],
+     "reason": "draft only; the form is filled in Play Console"
+    }
+   ]
   },
   {
    "id": "google.privacy_policy",
@@ -1235,7 +2086,18 @@
    "rules": [
     "both.privacy_policy"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.privacy_policy#1",
+     "text": "A privacy policy link is provided",
+     "class": "partial",
+     "rules": [
+      "both.privacy_policy"
+     ],
+     "reason": "finds a link in code, config and listing files; cannot see the Play Console field"
+    }
+   ]
   },
   {
    "id": "google.account_deletion",
@@ -1246,7 +2108,18 @@
    "rules": [
     "play.account_deletion"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.account_deletion#1",
+     "text": "Apps that allow account creation provide in-app and web account deletion",
+     "class": "partial",
+     "rules": [
+      "play.account_deletion"
+     ],
+     "reason": "heuristic on sign-up code without deletion code"
+    }
+   ]
   },
   {
    "id": "google.payments",
@@ -1257,7 +2130,18 @@
    "rules": [
     "both.payments_iap"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.payments#1",
+     "text": "Digital goods use Google Play Billing",
+     "class": "partial",
+     "rules": [
+      "both.payments_iap"
+     ],
+     "reason": "detects payment SDKs without billing code"
+    }
+   ]
   },
   {
    "id": "google.ugc",
@@ -1268,7 +2152,18 @@
    "rules": [
     "both.ugc_moderation"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.ugc#1",
+     "text": "Apps with user-generated content have moderation, reporting and blocking",
+     "class": "partial",
+     "rules": [
+      "both.ugc_moderation"
+     ],
+     "reason": "looks for moderation code by name"
+    }
+   ]
   },
   {
    "id": "google.listing_text",
@@ -1279,7 +2174,18 @@
    "rules": [
     "listing.play_text_limits"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "google.listing_text#1",
+     "text": "Title, short description and full description respect their limits",
+     "class": "automated",
+     "rules": [
+      "listing.play_text_limits"
+     ],
+     "reason": "fastlane and F-Droid metadata files"
+    }
+   ]
   },
   {
    "id": "google.listing_screenshots",
@@ -1290,7 +2196,27 @@
    "rules": [
     "listing.play_screenshots"
    ],
-   "reason": "count only; pixel sizes not checked"
+   "reason": "count only; pixel sizes not checked",
+   "atoms": [
+    {
+     "id": "google.listing_screenshots#1",
+     "text": "The listing has two to eight phone screenshots",
+     "class": "automated",
+     "rules": [
+      "listing.play_screenshots"
+     ],
+     "reason": "count"
+    },
+    {
+     "id": "google.listing_screenshots#2",
+     "text": "Phone screenshots are PNG or JPEG, up to 8 MB, each side 320 to 3,840 px",
+     "class": "automated",
+     "rules": [
+      "listing.play_screenshot_sizes"
+     ],
+     "reason": "fastlane and F-Droid screenshot folders"
+    }
+   ]
   },
   {
    "id": "google.content_rating",
@@ -1301,7 +2227,16 @@
    "rules": [
     "rating_hints"
    ],
-   "reason": "hints only; questionnaire wording not read"
+   "reason": "hints only; questionnaire wording not read",
+   "atoms": [
+    {
+     "id": "google.content_rating#1",
+     "text": "The content rating questionnaire is answered honestly",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "answers live in Play Console; the tool only gives hints (rating_hints)"
+    }
+   ]
   },
   {
    "id": "google.cleartext",
@@ -1312,7 +2247,27 @@
    "rules": [
     "play.cleartext"
    ],
-   "reason": "manifest attribute only; network security config not read"
+   "reason": "manifest attribute only; network security config not read",
+   "atoms": [
+    {
+     "id": "google.cleartext#1",
+     "text": "The app does not allow cleartext traffic by default",
+     "class": "automated",
+     "rules": [
+      "play.cleartext"
+     ],
+     "reason": "manifest attribute"
+    },
+    {
+     "id": "google.cleartext#2",
+     "text": "A network security config does not allow cleartext for every domain",
+     "class": "automated",
+     "rules": [
+      "play.cleartext_config"
+     ],
+     "reason": "base-config attribute"
+    }
+   ]
   },
   {
    "id": "google.ads",
@@ -1327,7 +2282,61 @@
     "play.ads_persistent_ids",
     "play.aaid_opt_out"
    ],
-   "reason": "checks the statically visible Ads-policy conflicts (location only for ads, lock-screen ads, overlay ads, advertising-ID handling); ad content, interstitial timing, deceptive ads and Families ads need review of the running app"
+   "reason": "checks the statically visible Ads-policy conflicts (location only for ads, lock-screen ads, overlay ads, advertising-ID handling); ad content, interstitial timing, deceptive ads and Families ads need review of the running app",
+   "atoms": [
+    {
+     "id": "google.ads#1",
+     "text": "Location permission is not requested solely for ads",
+     "class": "partial",
+     "rules": [
+      "play.ads_location_only"
+     ],
+     "reason": "ad SDK plus declared location permission plus no location code found by name"
+    },
+    {
+     "id": "google.ads#2",
+     "text": "Apps do not monetize the lock screen with ads",
+     "class": "partial",
+     "rules": [
+      "play.ads_lockscreen"
+     ],
+     "reason": "ad SDK next to lock-screen code"
+    },
+    {
+     "id": "google.ads#3",
+     "text": "Ads are shown only inside the app serving them (no overlays)",
+     "class": "partial",
+     "rules": [
+      "play.ads_overlay"
+     ],
+     "reason": "ad SDK next to the overlay permission"
+    },
+    {
+     "id": "google.ads#4",
+     "text": "The advertising ID is not linked to persistent device identifiers",
+     "class": "partial",
+     "rules": [
+      "play.ads_persistent_ids"
+     ],
+     "reason": "ad SDK next to identifier reads"
+    },
+    {
+     "id": "google.ads#5",
+     "text": "The advertising ID opt-out is verified on each access",
+     "class": "partial",
+     "rules": [
+      "play.aaid_opt_out"
+     ],
+     "reason": "text search for the advertising ID call without any opt-out check anywhere in the project"
+    },
+    {
+     "id": "google.ads#6",
+     "text": "Ads are appropriate for the content rating, not deceptive and not disruptive",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the running app"
+    }
+   ]
   },
   {
    "id": "google.families",
@@ -1338,7 +2347,18 @@
    "rules": [
     "both.kids_third_party_sdks"
    ],
-   "reason": "child-directed signals plus known analytics/ad SDKs; cannot check Families certification"
+   "reason": "child-directed signals plus known analytics/ad SDKs; cannot check Families certification",
+   "atoms": [
+    {
+     "id": "google.families#1",
+     "text": "Apps that target children include only certified ad SDKs",
+     "class": "partial",
+     "rules": [
+      "both.kids_third_party_sdks"
+     ],
+     "reason": "detects known SDKs next to child-directed signals; certification is not checked"
+    }
+   ]
   },
   {
    "id": "google.sdk_policy",
@@ -1349,7 +2369,25 @@
    "rules": [
     "play.persistent_device_ids"
    ],
-   "reason": "checks persistent-identifier use; whether an SDK sells or over-collects data, or is malicious, needs the Play SDK Index and the vendor's disclosures"
+   "reason": "checks persistent-identifier use; whether an SDK sells or over-collects data, or is malicious, needs the Play SDK Index and the vendor's disclosures",
+   "atoms": [
+    {
+     "id": "google.sdk_policy#1",
+     "text": "Persistent device identifiers are not linked to other personal data or resettable identifiers",
+     "class": "partial",
+     "rules": [
+      "play.persistent_device_ids"
+     ],
+     "reason": "flags reads of IMEI, IMSI and SIM serial; whether they are linked to other data needs a person"
+    },
+    {
+     "id": "google.sdk_policy#2",
+     "text": "Included SDKs do not sell data or collect it without disclosure",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the Play SDK Index and vendor disclosures"
+    }
+   ]
   },
   {
    "id": "google.mobile_unwanted_software",
@@ -1414,7 +2452,25 @@
    "rules": [
     "both.remote_web_content"
    ],
-   "reason": "web-view wrapper detection only; spam and repetitive content need human review"
+   "reason": "web-view wrapper detection only; spam and repetitive content need human review",
+   "atoms": [
+    {
+     "id": "google.spam_min_functionality#1",
+     "text": "Apps are not thin wrappers around a website",
+     "class": "partial",
+     "rules": [
+      "both.remote_web_content"
+     ],
+     "reason": "detects three common wrapper shapes; other wrappers are missed"
+    },
+    {
+     "id": "google.spam_min_functionality#2",
+     "text": "Apps are not repetitive or spam content",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs a person"
+    }
+   ]
   },
   {
    "id": "google.enforcement",
@@ -1443,7 +2499,17 @@
    "rules": [
     "apple.privacy_manifest"
    ],
-   "reason": "presence only; required-reason API use is not scanned"
+   "reason": "presence only; required-reason API use is not scanned",
+   "atoms": [
+    {
+     "id": "apple.privacy_manifest#1",
+     "text": "The app includes a privacy manifest (PrivacyInfo.xcprivacy)",
+     "class": "automated",
+     "rules": [
+      "apple.privacy_manifest"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.required_reason_api",
@@ -1454,7 +2520,34 @@
    "rules": [
     "apple.required_reason_api"
    ],
-   "reason": "text search of the app's own native iOS code against Apple's official API lists; third-party SDK code, frameworks and per-target manifests are not separated"
+   "reason": "text search of the app's own native iOS code against Apple's official API lists; third-party SDK code, frameworks and per-target manifests are not separated",
+   "atoms": [
+    {
+     "id": "apple.required_reason_api#1",
+     "text": "Required-reason APIs used by the app's own native code are declared with a reason in its privacy manifest",
+     "class": "automated",
+     "rules": [
+      "apple.required_reason_api"
+     ],
+     "reason": "text search against Apple's official API lists"
+    },
+    {
+     "id": "apple.required_reason_api#2",
+     "text": "Required-reason APIs used by third-party SDKs are covered by the SDK's manifest",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "needs the installed Pods or frameworks, which a source checkout does not contain"
+    },
+    {
+     "id": "apple.required_reason_api#3",
+     "text": "Declared reason codes are valid for the API category",
+     "class": "automated",
+     "rules": [
+      "apple.reason_codes"
+     ],
+     "reason": "checks the manifest against Apple's reason list"
+    }
+   ]
   },
   {
    "id": "apple.third_party_sdk_manifests",
@@ -1465,7 +2558,18 @@
    "rules": [
     "apple.third_party_sdk_manifest"
    ],
-   "reason": "detects SDKs from Apple's list in dependency files; cannot see versions, manifests or signatures"
+   "reason": "detects SDKs from Apple's list in dependency files; cannot see versions, manifests or signatures",
+   "atoms": [
+    {
+     "id": "apple.third_party_sdk_manifests#1",
+     "text": "Apps that use an SDK on Apple's list include the SDK's privacy manifest and signature",
+     "class": "partial",
+     "rules": [
+      "apple.third_party_sdk_manifest"
+     ],
+     "reason": "detects the SDK from dependency files; cannot see versions, manifests or signatures"
+    }
+   ]
   },
   {
    "id": "apple.privacy_labels",
@@ -1476,7 +2580,18 @@
    "rules": [
     "privacy_draft"
    ],
-   "reason": "draft only; 11 of 26 SDK groups verified"
+   "reason": "draft only; 11 of 26 SDK groups verified",
+   "atoms": [
+    {
+     "id": "apple.privacy_labels#1",
+     "text": "App Privacy answers match the data the app and its SDKs collect",
+     "class": "partial",
+     "rules": [
+      "privacy_draft"
+     ],
+     "reason": "draft only; the answers are entered in App Store Connect"
+    }
+   ]
   },
   {
    "id": "apple.usage_strings",
@@ -1487,7 +2602,18 @@
    "rules": [
     "apple.usage_strings"
    ],
-   "reason": "text heuristics for what the code uses"
+   "reason": "text heuristics for what the code uses",
+   "atoms": [
+    {
+     "id": "apple.usage_strings#1",
+     "text": "Info.plist has a usage description for each protected resource the code uses",
+     "class": "partial",
+     "rules": [
+      "apple.usage_strings"
+     ],
+     "reason": "text-signal detection of what the app does; apps that use the feature through unlisted libraries are missed"
+    }
+   ]
   },
   {
    "id": "apple.ats",
@@ -1498,7 +2624,17 @@
    "rules": [
     "apple.ats"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.ats#1",
+     "text": "NSAllowsArbitraryLoads is not enabled without need",
+     "class": "automated",
+     "rules": [
+      "apple.ats"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.export_compliance",
@@ -1509,7 +2645,17 @@
    "rules": [
     "apple.export_compliance"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.export_compliance#1",
+     "text": "Info.plist declares ITSAppUsesNonExemptEncryption",
+     "class": "automated",
+     "rules": [
+      "apple.export_compliance"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.version_keys",
@@ -1520,7 +2666,17 @@
    "rules": [
     "apple.version_keys"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.version_keys#1",
+     "text": "Info.plist has CFBundleShortVersionString and CFBundleVersion",
+     "class": "automated",
+     "rules": [
+      "apple.version_keys"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.app_icon",
@@ -1531,7 +2687,25 @@
    "rules": [
     "apple.app_icon"
    ],
-   "reason": "size only"
+   "reason": "size only",
+   "atoms": [
+    {
+     "id": "apple.app_icon#1",
+     "text": "The app icon set has a 1024x1024 image",
+     "class": "automated",
+     "rules": [
+      "apple.app_icon"
+     ],
+     "reason": "size only"
+    },
+    {
+     "id": "apple.app_icon#2",
+     "text": "The icon has no transparency or rounded corners",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "the guideline pages read do not state this rule, so there is nothing to test it against"
+    }
+   ]
   },
   {
    "id": "apple.launch_screen",
@@ -1542,7 +2716,17 @@
    "rules": [
     "apple.launch_screen"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.launch_screen#1",
+     "text": "The app declares a launch screen",
+     "class": "automated",
+     "rules": [
+      "apple.launch_screen"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.deployment_target",
@@ -1553,7 +2737,17 @@
    "rules": [
     "apple.deployment_target"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.deployment_target#1",
+     "text": "The iOS deployment target is the supported minimum or higher",
+     "class": "automated",
+     "rules": [
+      "apple.deployment_target"
+     ]
+    }
+   ]
   },
   {
    "id": "apple.xcode_version",
@@ -1564,7 +2758,18 @@
    "rules": [
     "apple.xcode_version"
    ],
-   "reason": "only when the version appears in CI config"
+   "reason": "only when the version appears in CI config",
+   "atoms": [
+    {
+     "id": "apple.xcode_version#1",
+     "text": "Builds are made with the required Xcode version",
+     "class": "partial",
+     "rules": [
+      "apple.xcode_version"
+     ],
+     "reason": "only when the version appears in CI config"
+    }
+   ]
   },
   {
    "id": "apple.push_entitlement",
@@ -1575,7 +2780,18 @@
    "rules": [
     "apple.push_entitlement"
    ],
-   "reason": ""
+   "reason": "",
+   "atoms": [
+    {
+     "id": "apple.push_entitlement#1",
+     "text": "Apps that use push notifications have the aps-environment entitlement",
+     "class": "partial",
+     "rules": [
+      "apple.push_entitlement"
+     ],
+     "reason": "push code is detected by text signals"
+    }
+   ]
   },
   {
    "id": "apple.age_rating",
@@ -1586,7 +2802,16 @@
    "rules": [
     "rating_hints"
    ],
-   "reason": "hints only"
+   "reason": "hints only",
+   "atoms": [
+    {
+     "id": "apple.age_rating#1",
+     "text": "The age rating matches the app's content",
+     "class": "not_checkable",
+     "rules": [],
+     "reason": "answers live in App Store Connect; the tool only gives hints (rating_hints)"
+    }
+   ]
   },
   {
    "id": "apple.screenshots",
@@ -1597,7 +2822,18 @@
    "rules": [
     "listing.apple_screenshots"
    ],
-   "reason": "fastlane folders only"
+   "reason": "fastlane folders only",
+   "atoms": [
+    {
+     "id": "apple.screenshots#1",
+     "text": "Screenshots use accepted device sizes and counts",
+     "class": "automated",
+     "rules": [
+      "listing.apple_screenshots"
+     ],
+     "reason": "fastlane folders only"
+    }
+   ]
   },
   {
    "id": "apple.metadata_limits",
@@ -1608,7 +2844,18 @@
    "rules": [
     "listing.apple_text_limits"
    ],
-   "reason": "fastlane folders only"
+   "reason": "fastlane folders only",
+   "atoms": [
+    {
+     "id": "apple.metadata_limits#1",
+     "text": "Store text fields respect their length limits",
+     "class": "automated",
+     "rules": [
+      "listing.apple_text_limits"
+     ],
+     "reason": "fastlane folders only"
+    }
+   ]
   },
   {
    "id": "apple.privacy_policy_url",
@@ -1619,7 +2866,18 @@
    "rules": [
     "both.privacy_policy"
    ],
-   "reason": "cannot see the URL entered in App Store Connect"
+   "reason": "cannot see the URL entered in App Store Connect",
+   "atoms": [
+    {
+     "id": "apple.privacy_policy_url#1",
+     "text": "A privacy policy URL is provided",
+     "class": "partial",
+     "rules": [
+      "both.privacy_policy"
+     ],
+     "reason": "finds a link in code, config and listing files; cannot see the URL entered in App Store Connect"
+    }
+   ]
   },
   {
    "id": "apple.dsa_trader_status",
@@ -1648,7 +2906,90 @@
    "rules": [
     "play.webview_js_interface"
    ],
-   "reason": "detects addJavascriptInterface only; whether the WebView loads untrusted content needs a human"
+   "reason": "detects addJavascriptInterface only; whether the WebView loads untrusted content needs a human",
+   "atoms": [
+    {
+     "id": "google.webview_js_interface#1",
+     "text": "WebViews with a JavaScript interface do not load untrusted content",
+     "class": "partial",
+     "rules": [
+      "play.webview_js_interface"
+     ],
+     "reason": "detects addJavascriptInterface; whether the content is trusted needs a person"
+    }
+   ]
+  },
+  {
+   "id": "apple.privacy_manifest_keys",
+   "store": "apple",
+   "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytracking",
+   "title": "Privacy manifest key types and tracking declaration",
+   "class": "partial",
+   "rules": [
+    "apple.privacy_manifest_consistency"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "apple.privacy_manifest_keys#1",
+     "text": "Privacy manifest keys have the documented types (NSPrivacyTracking is a Boolean, the domain and type lists are arrays)",
+     "class": "automated",
+     "rules": [
+      "apple.privacy_manifest_consistency"
+     ]
+    },
+    {
+     "id": "apple.privacy_manifest_keys#2",
+     "text": "When NSPrivacyTracking is true the tracking domains are listed, and domains are listed only when it is true",
+     "class": "automated",
+     "rules": [
+      "apple.privacy_manifest_consistency"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apple.bundle_id",
+   "store": "apple",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier",
+   "title": "Bundle ID format",
+   "class": "partial",
+   "rules": [
+    "apple.bundle_id_format"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "apple.bundle_id#1",
+     "text": "The bundle ID contains only letters, digits, hyphens and periods",
+     "class": "automated",
+     "rules": [
+      "apple.bundle_id_format"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "google.application_id",
+   "store": "google",
+   "source": "https://developer.android.com/build/configure-app-module",
+   "title": "Application ID naming rules",
+   "class": "partial",
+   "rules": [
+    "play.application_id"
+   ],
+   "reason": "split into atoms; see each atom",
+   "atoms": [
+    {
+     "id": "google.application_id#1",
+     "text": "The application ID has at least two segments, each starting with a letter, with only letters, digits and underscores",
+     "class": "automated",
+     "rules": [
+      "play.application_id"
+     ],
+     "reason": "reads applicationId in Gradle files when it is a literal"
+    }
+   ]
   }
  ]
 }

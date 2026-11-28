@@ -1220,6 +1220,145 @@
    "fix": "Guideline 4.5.5: only use Game Center Player IDs in a manner approved by the Game Center terms and do not display them in the app or to any third party. Guideline 4.5.3 also bans trying to look up, trace, mine or harvest Player IDs or aliases.",
    "source": "https://developer.apple.com/app-store/review/guidelines/#apple-sites-and-services",
    "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.ads_in_extensions_spm",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Ad SDK package in an extension target",
+   "check": {
+    "type": "apple_ads_in_extensions_spm",
+    "ad_pods": "(?i)mobile-ads|googlemobileads|applovin|ironsource|unityads|vungle|chartboost|adcolony|fbaudiencenetwork|audiencenetwork",
+    "extension_targets": "(?i)extension|widget|clip|notification|keyboard|watch|intents?|messages|share"
+   },
+   "fix": "Guideline 2.5.18: display advertising should be limited to your main app binary and should not appear in extensions, App Clips or watch apps. Remove the ad package from the extension target.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.reason_codes",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Invalid required-reason declaration in the privacy manifest",
+   "check": {
+    "type": "apple_reason_codes_valid"
+   },
+   "fix": "Each NSPrivacyAccessedAPIType entry must name one of Apple's categories and list only reasons Apple approves for that category (for example CA92.1 for UserDefaults). If none fits, request a new approved reason from Apple.",
+   "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons",
+   "verified": "2026-11-28 (reason codes and category sizes read from Apple's page; the per-category assignment follows Apple's published table)"
+  },
+  {
+   "id": "apple.usage_string_quality",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Empty or placeholder purpose string",
+   "check": {
+    "type": "apple_usage_string_quality"
+   },
+   "fix": "Guideline 5.1.1: ensure your purpose strings clearly and completely describe your use of the data. Replace empty, placeholder and one-word strings with a sentence saying what the app does with the data.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.cleartext_config",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "Network security config allows cleartext everywhere",
+   "check": {
+    "type": "android_cleartext_config"
+   },
+   "fix": "A base-config with cleartextTrafficPermitted=\"true\" opts every domain into HTTP. Allow cleartext only for the specific domains that need it, using domain-config.",
+   "source": "https://developer.android.com/privacy-and-security/security-config",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_screenshot_sizes",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play phone screenshot size",
+   "check": {
+    "type": "play_screenshot_sizes",
+    "min_px": 320,
+    "max_px": 3840,
+    "max_bytes": 8388608
+   },
+   "fix": "Play phone screenshots must be PNG or JPEG, up to 8 MB each, with each side between 320 px and 3,840 px.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "both.placeholder_content",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "Placeholder text left in the store listing",
+   "check": {
+    "type": "placeholder_content",
+    "pattern": "(?i)lorem ipsum|dolor sit amet"
+   },
+   "fix": "Guideline 2.1(a): submissions should be final versions; placeholder text, empty websites and other temporary content should be scrubbed before submission. Replace the placeholder text in the listing files.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#app-completeness",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.ipv4_only",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "IPv4-only addresses or APIs",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "https?://(?!127\\.|0\\.0\\.0\\.0|10\\.|192\\.168\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|169\\.254\\.|localhost)\\d{1,3}(?:\\.\\d{1,3}){3}|\\b(?:gethostbyname|inet_aton|inet_addr|sockaddr_in)\\b",
+    "what": "IPv4 literal address or IPv4-only networking API found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.5: apps must be fully functional on IPv6-only networks. Use host names instead of IPv4 address literals and address-family-independent APIs (getaddrinfo, URLSession, Network framework).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28 (guideline text read; the API names come from Apple's IPv6 guide, not re-read, so partly verified)"
+  },
+  {
+   "id": "apple.privacy_manifest_consistency",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Privacy manifest keys are malformed or inconsistent",
+   "check": {
+    "type": "apple_privacy_manifest_consistency"
+   },
+   "fix": "NSPrivacyTracking is a Boolean; when it is true, list the tracking domains in NSPrivacyTrackingDomains (an array of strings), and list domains only when tracking is true. NSPrivacyCollectedDataTypes and NSPrivacyAccessedAPITypes are arrays of dictionaries.",
+   "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytracking",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.application_id",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Application ID breaks the naming rules",
+   "check": {
+    "type": "android_application_id"
+   },
+   "fix": "The application ID must have at least two segments (one or more dots), each segment must start with a letter, and all characters must be alphanumeric or an underscore.",
+   "source": "https://developer.android.com/build/configure-app-module",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.bundle_id_format",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Bundle ID has invalid characters",
+   "check": {
+    "type": "apple_bundle_id_format"
+   },
+   "fix": "The bundle ID string must contain only alphanumeric characters (A-Z, a-z, 0-9), hyphens and periods, and must match the bundle ID entered in App Store Connect.",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier",
+   "verified": "2026-11-28"
   }
  ]
 }

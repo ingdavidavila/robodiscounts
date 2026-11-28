@@ -215,6 +215,12 @@
      "loc": "ios/NotificationService/NotificationService.swift",
      "verdict": "tp",
      "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    },
+    {
+     "rule": "play.cleartext_config",
+     "loc": "android/app/src/main/res/xml/network_security_config.xml",
+     "verdict": "tp",
+     "note": "base-config cleartextTrafficPermitted=true, referenced by the main manifest"
     }
    ],
    "must_find": [
@@ -1034,6 +1040,11 @@
      "rule": "apple.push_marketing",
      "loc": "jest.setup.js",
      "why": "jest.setup.js is test configuration, not app code"
+    },
+    {
+     "rule": "play.cleartext_config",
+     "loc": "src/debug",
+     "why": "debug-variant config is not shipped"
     }
    ]
   },
