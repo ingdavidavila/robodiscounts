@@ -154,7 +154,8 @@ class Project:
 
 _TEST_DIR_RX = re.compile(r"(?i)(^|/)(tests?|__tests__|__mocks__|mocks?|androidtest|unittests?|uitests?|e2e|fixtures)(/|$)"
                           r"|[^/]*tests?(/|$)|(^|/)(mock|fake)[^/]*$")
-_TEST_FILE_RX = re.compile(r"[a-z]Tests?\.[A-Za-z]+$|[._-](test|tests|spec)\.[A-Za-z]+$")
+_TEST_FILE_RX = re.compile(r"[a-z]Tests?\.[A-Za-z]+$|[._-](test|tests|spec)\.[A-Za-z]+$|"
+                           r"(^|/)(jest|vitest|karma|setupTests)[.\w-]*\.(js|ts|cjs|mjs)$")
 # translation/vector/data files never hold code signals; skipping them is the biggest scan-time saving
 _DATA_SUFFIXES = {".tmx", ".tmj", ".tscn", ".tres", ".import", ".gdshader", ".shader", ".glsl", ".hlsl", ".cginc",
                   ".compute", ".unity", ".prefab", ".meta", ".asset", ".mat", ".anim", ".controller", ".shadergraph",

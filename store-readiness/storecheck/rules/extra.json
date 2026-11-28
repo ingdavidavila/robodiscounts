@@ -1073,6 +1073,153 @@
    "fix": "Google Play's SDK requirements and User Data policy: persistent device identifiers (IMEI, IMSI, SIM serial) may not be linked to other personal and sensitive user data or resettable identifiers, except for SIM-linked telephony and enterprise device-owner management, and those uses must be prominently disclosed. Use an app-scoped identifier instead.",
    "source": "https://support.google.com/googleplay/android-developer/answer/13323374",
    "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.settings_deeplink",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Settings opened through a private URL scheme",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "App-Prefs:|prefs:root=",
+    "what": "private Settings URL scheme found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.4.4: do not suggest or require changes to system settings unrelated to your app's core functionality. Open Settings only with UIApplication.openSettingsURLString, which is the documented public API; App-Prefs: and prefs:root= links are undocumented and can be rejected under guideline 2.5.1 (public APIs only).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#hardware-compatibility",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.call_blocking",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Call, SMS or spam blocking: guideline 2.5.12 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "CXCallDirectoryProvider|ILMessageFilterQueryHandling|ILMessageFilterExtension",
+    "what": "call or message blocking extension found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.12: only block numbers that are confirmed spam; state the call, SMS and MMS blocking or spam identification features in your marketing text and explain the criteria for your blocked and spam lists; do not use the data for anything not directly related to operating or improving the app or extension (no tracking, profiles, sharing or selling).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.arkit_experience",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "ARKit: guideline 4.2.1 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "\\bARKit\\b|ARSCNView|ARSession\\b|RealityKit|com\\.unity\\.xr\\.arfoundation|ARCameraManager",
+    "what": "AR code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.2.1: apps using ARKit should provide rich and integrated augmented reality experiences; merely dropping a model into an AR view or replaying animation is not enough.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#minimum-functionality",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.app_extensions",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "App extension: guideline 4.4 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "NSExtensionPointIdentifier",
+    "what": "app extension found",
+    "skip_platform_dirs": true,
+    "suffixes": [
+     ".plist"
+    ]
+   },
+   "fix": "Guideline 4.4: apps hosting or containing extensions must comply with the App Extension Programming Guide (or the Safari extension documentation), should include some functionality such as help screens and settings, must clearly and accurately disclose the extensions in the marketing text, and the extensions may not include marketing, advertising or in-app purchases.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#extensions",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.mdm",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Mobile device management: guideline 5.5 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "com\\.apple\\.mdm|MDMServiceConfig|\\.mobileconfig\\b",
+    "what": "MDM code or profile found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 5.5: apps that offer MDM services must request the capability from Apple, may only be offered by commercial enterprises, educational institutions or government agencies (and in limited cases parental control or device security companies), must declare what data is collected and how it is used on a screen before any purchase or use, and may not sell, use or disclose data to third parties.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#mobile-device-management",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.siri_intents",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "SiriKit or Shortcuts intents: guideline 2.5.11 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "INIntent|IntentsSupported|AppShortcutsProvider|INExtension",
+    "what": "Siri or Shortcuts intents found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.11: only sign up for intents your app can handle without an additional app and that users would expect from its stated functionality, and make sure the vocabulary and phrases in your plist relate to your app and to the Siri functionality of the intents it registers.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.subscriptions",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Auto-renewable subscriptions: guideline 3.1.2 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "SubscriptionStoreView|Product\\.SubscriptionInfo|SKProductSubscriptionPeriod|subscriptionPeriod|autoRenewable|auto-renewable",
+    "what": "subscription code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 3.1.2(a): an auto-renewable subscription must provide ongoing value, last at least seven days, and be available on all of the user's devices where the app is available. Check the subscription terms shown to users and the other 3.1.2 conditions in the guideline.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#payments",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.push_marketing",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Push notifications: guideline 4.5.4 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "registerForRemoteNotifications|UNUserNotificationCenter|firebase_messaging|expo-notifications|react-native-push-notification|OneSignal|@react-native-firebase/messaging",
+    "what": "push notification code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.5.4: push notifications must not be required for the app to function and should not carry sensitive personal or confidential information; do not use them for promotions or direct marketing unless the customer opted in through consent language in your app's UI and can opt out in the app.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#apple-sites-and-services",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.gamecenter_ids",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Game Center player IDs: guideline 4.5.5 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "GKLocalPlayer|gamePlayerID|teamPlayerID|GameKit",
+    "what": "Game Center code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.5.5: only use Game Center Player IDs in a manner approved by the Game Center terms and do not display them in the app or to any third party. Guideline 4.5.3 also bans trying to look up, trace, mine or harvest Player IDs or aliases.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#apple-sites-and-services",
+   "verified": "2026-11-28"
   }
  ]
 }

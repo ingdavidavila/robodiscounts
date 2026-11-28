@@ -580,7 +580,8 @@ def ios_signal_note(p: Project, a: dict):
     if not p.has_ios:
         return []
     if a.get("suffixes"):
-        hits = p.find_in_files(a["pattern"], tuple(a["suffixes"]), limit=1)
+        hits = p.find_in_files(a["pattern"], tuple(a["suffixes"]), limit=1,
+                               skip_platform_dirs=bool(a.get("skip_platform_dirs")))
         hit = hits[0] if hits else None
     elif a.get("skip_platform_dirs"):
         hits = p.find_in_files(a["pattern"], None, limit=1, skip_platform_dirs=True)

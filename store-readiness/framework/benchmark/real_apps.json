@@ -130,6 +130,18 @@
      "loc": "Package.resolved",
      "verdict": "tp",
      "note": "RxSwift and SDWebImage are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "Wikipedia Stickers/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Wikipedia/Code/AppDelegate.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
     }
    ],
    "must_find": [
@@ -185,6 +197,24 @@
      "loc": "Podfile.lock",
      "verdict": "tp",
      "note": "Alamofire, SDWebImage, Starscream, SwiftyJSON are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "ios/NotificationService/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "libraries/@mattermost/rnutils/ios/Managers/NotificationManager.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "ios/NotificationService/NotificationService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
     }
    ],
    "must_find": [
@@ -240,6 +270,12 @@
      "loc": "pubspec.lock",
      "verdict": "tp",
      "note": "several Flutter plugins and pods on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "app/ios/ShareExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
     }
    ],
    "must_find": [
@@ -410,6 +446,24 @@
      "loc": "TimelineCache",
      "verdict": "tp",
      "note": "uses UserDefaults and the repo has no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "IceCubesShareExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Packages/Env/Sources/Env/PushNotificationsService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "IceCubesNotifications/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
     }
    ],
    "must_find": [
@@ -449,6 +503,24 @@
      "loc": "Package.swift",
      "verdict": "tp",
      "note": "Alamofire and SDWebImage are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "WidgetExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "MastodonSDK/Sources/MastodonCore/Service/Notification/NotificationService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "WidgetExtension/Base.lproj/WidgetExtension.intentdefinition",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
     }
    ],
    "must_find": [
@@ -481,6 +553,24 @@
      "loc": "package.json",
      "verdict": "tp",
      "note": "expo-updates dependency: over-the-air updates"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "modules/Share-with-Bluesky/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "app.config.js",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "modules/BlueskyNSE/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
     }
    ],
    "must_find": [],
@@ -542,6 +632,12 @@
      "loc": "(project)",
      "verdict": "tp",
      "note": "AndroidTargetSdkVersion is 0 (automatic)"
+    },
+    {
+     "rule": "apple.arkit_experience",
+     "loc": "Packages/manifest.json",
+     "verdict": "tp",
+     "note": "the rule states presence only (AR code found); the matched code or plist is there"
     }
    ],
    "must_find": [],
@@ -833,6 +929,18 @@
      "loc": ".github/workflows/format.yml",
      "verdict": "unverified",
      "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.gamecenter_ids",
+     "loc": "Sources/GameOverFeature/CompletedMatch.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (Game Center code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Sources/SettingsFeature/Settings.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
     }
    ],
    "must_find": [],
@@ -861,6 +969,12 @@
      "loc": "(project)",
      "verdict": "tp",
      "note": "no privacy manifest"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "CountriesSwiftUI/Interactors/UserPermissionsInteractor.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
     }
    ],
    "must_find": [],
@@ -889,6 +1003,24 @@
      "loc": "android/app/src/main/AndroidManifest.xml",
      "verdict": "unverified",
      "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "ios/ShareRocketChatRN/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "ios/NotificationService/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
     }
    ],
    "must_find": [],
@@ -897,6 +1029,11 @@
      "rule": "apple.deployment_target",
      "loc": "",
      "why": "project-level 11.0 default is overridden by every iOS target (16.4)"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "jest.setup.js",
+     "why": "jest.setup.js is test configuration, not app code"
     }
    ]
   },

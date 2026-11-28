@@ -391,9 +391,11 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps should never suggest or require a restart of the device or modifications to system se",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.settings_deeplink"
+   ],
+   "reason": "detects Settings opened through private URL schemes; whether a setting change is unrelated to the app's function needs review"
   },
   {
    "id": "apple.guideline.2.4.5",
@@ -498,18 +500,22 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "SiriKit and Shortcuts (i) Apps integrating SiriKit and Shortcuts should only sign up for i",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.siri_intents"
+   ],
+   "reason": "detects intents and states the conditions; whether intents match the app's function needs review"
   },
   {
    "id": "apple.guideline.2.5.12",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps using CallKit or including an SMS Fraud Extension should only block phone numbers tha",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.call_blocking"
+   ],
+   "reason": "detects call and message filter extensions and states the conditions; cannot check how lists are built or how data is used"
   },
   {
    "id": "apple.guideline.2.5.13",
@@ -606,9 +612,11 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Subscriptions: Apps may offer auto-renewable in-app purchase subscriptions, regardless of ",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.subscriptions"
+   ],
+   "reason": "detects subscription code and states the conditions; period length and value are set in App Store Connect"
   },
   {
    "id": "apple.guideline.3.1.3",
@@ -691,9 +699,11 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Apps using ARKit should provide rich and integrated augmented reality experiences; merely ",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.arkit_experience"
+   ],
+   "reason": "detects AR code and states the bar; whether the experience is rich needs a person"
   },
   {
    "id": "apple.guideline.4.2.2",
@@ -742,9 +752,11 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Extensions Apps hosting or containing extensions must comply with the App Extension Progra",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.app_extensions"
+   ],
+   "reason": "detects app extensions and states the conditions; cannot check marketing text or extension content"
   },
   {
    "id": "apple.guideline.4.4.1",
@@ -802,27 +814,34 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Do not use Apple Services to spam, phish, or send unsolicited messages to customers, inclu",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.push_marketing",
+    "apple.gamecenter_ids"
+   ],
+   "reason": "detects push and Game Center code; spam and harvesting behavior cannot be seen statically"
   },
   {
    "id": "apple.guideline.4.5.4",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Push Notifications must not be required for the app to function, and should not be used to",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.push_marketing"
+   ],
+   "reason": "detects push code and states the conditions; whether pushes are marketing or required cannot be seen statically"
   },
   {
    "id": "apple.guideline.4.5.5",
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Only use Game Center Player IDs in a manner approved by the Game Center terms and do not d",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.gamecenter_ids"
+   ],
+   "reason": "detects Game Center code and states the condition; whether IDs are displayed needs review"
   },
   {
    "id": "apple.guideline.4.5.6",
@@ -1101,9 +1120,11 @@
    "store": "apple",
    "source": "https://developer.apple.com/app-store/review/guidelines/",
    "title": "Mobile Device Management Mobile Device Management Apps that offer Mobile Device Management",
-   "class": "unmapped",
-   "rules": [],
-   "reason": ""
+   "class": "partial",
+   "rules": [
+    "apple.mdm"
+   ],
+   "reason": "detects MDM code and profiles and states the conditions; cannot check the developer's organization type or Apple's approval"
   },
   {
    "id": "apple.guideline.5.6",

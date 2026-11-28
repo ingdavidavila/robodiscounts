@@ -2158,6 +2158,239 @@
    "must_not": [
     "play.ads_overlay"
    ]
+  },
+  {
+   "id": "apple.settings_deeplink+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "UIApplication.shared.open(URL(string: \"App-Prefs:root=WIFI\")!)"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.settings_deeplink"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.settings_deeplink-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.settings_deeplink"
+   ]
+  },
+  {
+   "id": "apple.call_blocking+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "class H: CXCallDirectoryProvider {}"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.call_blocking"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.call_blocking-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "class H {}"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.call_blocking"
+   ]
+  },
+  {
+   "id": "apple.arkit_experience+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "import ARKit\nlet v = ARSCNView()"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.arkit_experience"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.arkit_experience-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "let v = UIView()"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.arkit_experience"
+   ]
+  },
+  {
+   "id": "apple.mdm+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "let t = \"com.apple.mdm.push\""
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.mdm"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.mdm-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "let t = 1"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.mdm"
+   ]
+  },
+  {
+   "id": "apple.siri_intents+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "class H: NSObject, INIntentHandling {}"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.siri_intents"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.siri_intents-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "class H {}"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.siri_intents"
+   ]
+  },
+  {
+   "id": "apple.subscriptions+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "SubscriptionStoreView(groupID: g)"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.subscriptions"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.subscriptions-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "Text(1)"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.subscriptions"
+   ]
+  },
+  {
+   "id": "apple.push_marketing+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "UIApplication.shared.registerForRemoteNotifications()"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.push_marketing"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.push_marketing-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "print(1)"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.push_marketing"
+   ]
+  },
+  {
+   "id": "apple.gamecenter_ids+",
+   "desc": "signal present",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "let p = GKLocalPlayer.local"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.gamecenter_ids"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.gamecenter_ids-",
+   "desc": "signal absent",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "App/A.swift": "let p = 1"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.gamecenter_ids"
+   ]
+  },
+  {
+   "id": "apple.app_extensions+",
+   "desc": "extension plist",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>",
+    "W/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>com.apple.widgetkit-extension</string></dict></dict></plist>"
+   },
+   "scan": "apple",
+   "must_find": [
+    "apple.app_extensions"
+   ],
+   "must_not": []
+  },
+  {
+   "id": "apple.app_extensions-",
+   "desc": "no extension",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>UILaunchScreen</key><dict/></dict></plist>"
+   },
+   "scan": "apple",
+   "must_find": [],
+   "must_not": [
+    "apple.app_extensions"
+   ]
   }
  ]
 }
