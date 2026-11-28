@@ -46,6 +46,13 @@ def main(argv=None) -> int:
             Path(a.fix_plan).write_bytes(patch.encode("utf-8"))   # bytes: no newline translation on Windows
             n = len([r for r in ed.text if ed.text[r] != ed.orig[r]])
             print(f"Wrote {a.fix_plan}: {n} file(s) changed. Review, then apply with: git apply {a.fix_plan}")
+        if "ITSAppUsesNonExemptEncryption" in patch:
+            print("Check before applying: the patch declares that the app uses only exempt encryption (for example HTTPS). "
+                  "That is a statement to Apple about your app; no encryption code was found, but you are the one who decides.",
+                  file=sys.stderr)
+        if "UILaunchScreen" in patch or "<string>1.0</string>" in patch:
+            print("Check before applying: the launch screen is Xcode's blank default and any added version numbers start "
+                  "from 1.0 / 1 unless the project defines them; edit them to what you want to ship.", file=sys.stderr)
         if skipped:
             print("Not fixed automatically (need a human decision):\n  " + "\n  ".join(skipped), file=sys.stderr)
         return 0

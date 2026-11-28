@@ -391,6 +391,60 @@ class FixPatches(Base):
         self.assertIn("TODO", (self.root / "App/Info.plist").read_text(encoding="utf-8"))
         self.assertIn("IPHONEOS_DEPLOYMENT_TARGET = 15.0;", (self.root / "App.xcodeproj/project.pbxproj").read_text(encoding="utf-8"))
 
+    def test_launch_screen_version_keys_and_export_compliance(self):
+        self.w("App.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;\n")
+        self.w("App/Info.plist", plist())
+        self.w("src/a.swift", "print(1)")
+        before, after, _ = self.apply_and_rescan("apple")
+        rules = {"apple.launch_screen", "apple.version_keys", "apple.export_compliance"}
+        self.assertTrue(rules <= {f.rule_id for f in before})
+        self.assertEqual({f.rule_id for f in after} & rules, set())
+        text = (self.root / "App/Info.plist").read_text(encoding="utf-8")
+        self.assertIn("<string>1.0</string>", text)             # no MARKETING_VERSION in the project: Xcode's default
+        self.assertIn("<key>UILaunchScreen</key>", text)
+        self.assertIn("<key>ITSAppUsesNonExemptEncryption</key>", text)
+
+    def test_export_compliance_is_not_declared_when_encryption_code_exists(self):
+        from storecheck import fixes
+        self.w("App.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;\n")
+        self.w("App/Info.plist", plist("<key>UILaunchScreen</key><dict/><key>CFBundleShortVersionString</key>"
+                                       "<string>1</string><key>CFBundleVersion</key><string>1</string>"))
+        self.w("src/a.swift", "import CryptoKit\nlet k = SymmetricKey(size: .bits256)")
+        project, findings = scan(str(self.root), "apple")
+        ed, skipped = fixes.build_fixes(project, findings)
+        self.assertEqual(fixes.to_patch(ed), "")
+        self.assertIn("encryption code found", " ".join(skipped))
+
+    def test_ats_and_cleartext_are_fixed_only_when_no_plain_http_urls_exist(self):
+        from storecheck import fixes
+        ats = "<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>"
+        self.w("App/Info.plist", plist(ats + "<key>UILaunchScreen</key><dict/>"))
+        self.w("app/src/main/AndroidManifest.xml",
+               f'<manifest {NS}><application android:usesCleartextTraffic="true" android:label="x"/></manifest>')
+        self.w("src/net.swift", 'let u = URL(string: "https://example.com")')
+        before, after, _ = self.apply_and_rescan("both")
+        self.assertTrue({"apple.ats", "play.cleartext"} <= {f.rule_id for f in before})
+        self.assertEqual({f.rule_id for f in after} & {"apple.ats", "play.cleartext"}, set())
+        self.w("App/Info.plist", plist(ats + "<key>UILaunchScreen</key><dict/>"))
+        self.w("app/src/main/AndroidManifest.xml",
+               f'<manifest {NS}><application android:usesCleartextTraffic="true" android:label="x"/></manifest>')
+        self.w("src/net.swift", 'let u = URL(string: "http://api.example.com/v1")')
+        project, findings = scan(str(self.root), "both")
+        ed, skipped = fixes.build_fixes(project, findings)
+        self.assertTrue(any("plain http" in x for x in skipped))
+
+    def test_unused_location_permission_is_removed_when_ads_are_the_only_reason(self):
+        self.w("app/src/main/AndroidManifest.xml",
+               f'<manifest {NS}>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n'
+               '    <uses-permission android:name="android.permission.INTERNET"/>\n<application android:label="x"/></manifest>')
+        self.w("app/build.gradle", "dependencies { implementation 'com.google.android.gms:play-services-ads:23.0.0' }")
+        before, after, _ = self.apply_and_rescan("google")
+        self.assertIn("play.ads_location_only", {f.rule_id for f in before})
+        self.assertNotIn("play.ads_location_only", {f.rule_id for f in after})
+        text = (self.root / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+        self.assertNotIn("ACCESS_FINE_LOCATION", text)
+        self.assertIn("INTERNET", text)
+
     def test_never_edits_files_and_reports_what_it_skips(self):
         from storecheck import fixes
         self.w("app/src/main/AndroidManifest.xml", f'<manifest {NS}><application/></manifest>')
