@@ -445,6 +445,28 @@ class FixPatches(Base):
         self.assertNotIn("ACCESS_FINE_LOCATION", text)
         self.assertIn("INTERNET", text)
 
+    def test_private_settings_link_becomes_the_documented_api(self):
+        self.w("App/Info.plist", plist("<key>UILaunchScreen</key><dict/><key>CFBundleShortVersionString</key><string>1</string>"
+                                       "<key>CFBundleVersion</key><string>1</string><key>ITSAppUsesNonExemptEncryption</key><false/>"))
+        self.w("App.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;\n")
+        self.w("src/a.swift", 'UIApplication.shared.open(URL(string: "App-Prefs:root=WIFI")!)\n')
+        self.w("src/b.m", '[[UIApplication sharedApplication] openURL:[NSURL URLWithString:@"prefs:root=Privacy"]];\n')
+        before, after, _ = self.apply_and_rescan("apple")
+        self.assertIn("apple.settings_deeplink", {f.rule_id for f in before})
+        self.assertNotIn("apple.settings_deeplink", {f.rule_id for f in after})
+        self.assertIn("UIApplication.openSettingsURLString", (self.root / "src/a.swift").read_text(encoding="utf-8"))
+        self.assertIn("UIApplicationOpenSettingsURLString", (self.root / "src/b.m").read_text(encoding="utf-8"))
+
+    def test_apple_pay_entitlement_gets_a_placeholder_merchant_id(self):
+        self.w("App/Info.plist", plist("<key>UILaunchScreen</key><dict/>"))
+        self.w("App.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;\n")
+        self.w("App/App.entitlements", '<?xml version="1.0"?><plist version="1.0"><dict></dict></plist>')
+        self.w("src/p.swift", "let r = PKPaymentRequest()")
+        before, after, _ = self.apply_and_rescan("apple")
+        self.assertIn("apple.apple_pay_entitlement", {f.rule_id for f in before})
+        self.assertNotIn("apple.apple_pay_entitlement", {f.rule_id for f in after})
+        self.assertIn("merchant.TODO", (self.root / "App/App.entitlements").read_text(encoding="utf-8"))
+
     def test_never_edits_files_and_reports_what_it_skips(self):
         from storecheck import fixes
         self.w("app/src/main/AndroidManifest.xml", f'<manifest {NS}><application/></manifest>')

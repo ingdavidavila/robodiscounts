@@ -16,7 +16,8 @@ from .engine import Finding, load_rules
 # Rules this module can fix with a patch; the scorecard reads this set.
 FIXABLE_RULES = {"play.debuggable", "play.target_sdk", "play.exported_missing", "apple.deployment_target",
                  "apple.usage_strings", "apple.launch_screen", "apple.version_keys", "apple.export_compliance",
-                 "apple.ats", "play.cleartext", "play.ads_location_only"}
+                 "apple.ats", "play.cleartext", "play.ads_location_only", "apple.settings_deeplink",
+                 "apple.apple_pay_entitlement"}
 # Fixes that change behavior are generated only when a check shows the change is harmless:
 #   cleartext / ATS: only when no plain-http URL appears in the project;
 #   export compliance: only when no encryption code or library appears in the project;
@@ -219,6 +220,38 @@ def build_fixes(project: Project, findings: list[Finding]) -> tuple[Edits, list[
                     removed = True
             if not removed:
                 skipped.append(f"{f.rule_id}: {f.location} (permission not declared in an editable manifest)")
+        elif f.rule_id == "apple.settings_deeplink":
+            # the check reports the first file only, so fix every file that has such a link
+            changed = False
+            for rel in project.find_in_files(r"App-Prefs:|prefs:root=", None, limit=500, skip_platform_dirs=True):
+                t = ed.get(rel)
+                if t is None:
+                    continue
+                # Apple's documented way to open the app's own Settings page
+                new = re.sub(r'URL\(\s*string:\s*"(?:App-Prefs|prefs):[^"]*"\s*\)',
+                             "URL(string: UIApplication.openSettingsURLString)", t)
+                new = re.sub(r'URLWithString:\s*@"(?:App-Prefs|prefs):[^"]*"', "URLWithString:UIApplicationOpenSettingsURLString", new)
+                if new != t:
+                    ed.set(rel, new)
+                    changed = True
+                else:
+                    skipped.append(f"{f.rule_id}: {rel} (the link is built differently; use UIApplication.openSettingsURLString)")
+            if not changed and not any(x.startswith(f.rule_id) for x in skipped):
+                skipped.append(f"{f.rule_id}: {f.location}")
+        elif f.rule_id == "apple.apple_pay_entitlement":
+            files = [l for l, _ in project.entitlements if l.endswith(".entitlements")]
+            done_any = False
+            for rel in files:
+                t = ed.get(rel)
+                if t is None or "</dict>" not in t or "com.apple.developer.in-app-payments" in t:
+                    continue
+                i = t.rfind("</dict>")
+                ins = ("\t<key>com.apple.developer.in-app-payments</key>\n\t<array>\n"
+                       "\t\t<string>merchant.TODO.replace.with.your.merchant.id</string>\n\t</array>\n")
+                ed.set(rel, t[:i] + ins + t[i:])
+                done_any = True
+            if not done_any:
+                skipped.append(f"{f.rule_id}: {f.location} (no .entitlements file to add the merchant ID entitlement to)")
         elif f.rule_id.startswith(("play.", "apple.", "listing.", "both.")):
             skipped.append(f"{f.rule_id}: {f.location}")
     return ed, sorted(set(skipped))

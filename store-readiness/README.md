@@ -43,10 +43,10 @@ python -m storecheck path --privacy-draft           # also prints age and conten
 python -m storecheck app.aab                        # APK and AAB manifests are decoded (build/outputs is scanned too)
 python -m storecheck path --checklist               # what storecheck cannot decide or does not check yet
 ```
-`--fix-plan` writes patches for 11 rules: remove `android:debuggable`, raise `targetSdk`, add `android:exported`,
+`--fix-plan` writes patches for 13 rules: remove `android:debuggable`, raise `targetSdk`, add `android:exported`,
 raise the iOS deployment target, add `TODO` usage strings (you must replace them), add a default launch screen and
 version keys, set `ITSAppUsesNonExemptEncryption` (only if no encryption code is found), turn off arbitrary ATS loads and
-cleartext traffic (only if no plain `http://` URL is found), and remove a location permission that only an ad SDK needed.
+cleartext traffic (only if no plain `http://` URL is found), remove a location permission that only an ad SDK needed, replace private Settings links with the documented API, and add an Apple Pay merchant entitlement with a placeholder ID.
 Everything else is listed as "not fixed automatically". Patches are tested with `git apply` and checked on real apps.
 
 ## Supported project styles
