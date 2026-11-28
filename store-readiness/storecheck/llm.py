@@ -140,8 +140,10 @@ def collect_evidence(project, topic: dict) -> list[Evidence]:
                     break
         for name, text in found[: spec.get("max_files", 3)]:
             clean = redact(text)[: min(MAX_EVIDENCE_CHARS, spec.get("max_chars", MAX_EVIDENCE_CHARS), budget)]
+            if any(clean.strip() in e.text for e in out):      # same excerpt already selected by another spec
+                continue
             if clean.strip():
-                out.append(Evidence(name, clean))
+                out.append(Evidence(f"{spec['label']}: {name}" if spec.get("label") else name, clean))
                 budget -= len(clean)
             if budget <= 0:
                 return out
@@ -149,7 +151,7 @@ def collect_evidence(project, topic: dict) -> list[Evidence]:
 
 
 def _numbered(evidence: list[Evidence]) -> str:
-    return "\n\n".join(f"[E{i}] {e.label}\n{e.text}" for i, e in enumerate(evidence, 1))
+    return "\n\n".join(f"=== Evidence E{i} (from {e.label}) ===\n{e.text}" for i, e in enumerate(evidence, 1))
 
 
 # ------------------------------------------------------------------------------------ parsing
@@ -200,9 +202,14 @@ def assess(project, topic_id: str, cfg: LLMConfig) -> dict:
     evidence = collect_evidence(project, topic)
     if not evidence:
         return {**res, "status": "skipped", "note": "no evidence of the kind this question needs was found"}
-    prompt = (f"Question: {topic['question']}\nRubric: {topic['rubric']}\n\nEvidence:\n{_numbered(evidence)}\n\n"
-              'Reply as JSON: {"verdict": "concern" | "ok" | "unclear", "reason": "<=2 sentences", '
-              '"evidence": ["<exact quote copied from the evidence>", ...]}')
+    prompt = (f"Question: {topic['question']}\nHow to decide: {topic['rubric']}\n\nEvidence:\n{_numbered(evidence)}\n\n"
+              "Reply with exactly one JSON object in curly braces (not a list), in this shape:\n"
+              '{"reason": "' + topic.get("reason_format", "<1-2 sentences: which evidence block decides it and why>") + '", '
+              '"verdict": "<concern, ok or unclear>", "evidence": ["<short quote>", "<short quote>"]}\n'
+              'verdict: follow the "How to decide" rules above using the facts you wrote in "reason". "concern" = a problem '
+              'is shown and you can quote it; "ok" = the evidence shows no problem; "unclear" = the evidence cannot settle it.\n'
+              "evidence: 1-3 SHORT quotes (a phrase or one line) copied character for character from the text under "
+              "the evidence headings. Never quote a heading, a file name or a label such as E1.")
     try:
         raw = cfg.chat(SYSTEM, prompt)
     except LLMUnavailable as e:
