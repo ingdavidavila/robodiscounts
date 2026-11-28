@@ -17,7 +17,7 @@ from .engine import Finding, load_rules
 FIXABLE_RULES = {"play.debuggable", "play.target_sdk", "play.exported_missing", "apple.deployment_target",
                  "apple.usage_strings", "apple.launch_screen", "apple.version_keys", "apple.export_compliance",
                  "apple.ats", "play.cleartext", "play.ads_location_only", "apple.settings_deeplink",
-                 "apple.apple_pay_entitlement", "play.cleartext_config", "apple.push_entitlement"}
+                 "apple.apple_pay_entitlement", "play.cleartext_config", "apple.push_entitlement", "play.fgs_type_permission", "play.debuggable_gradle"}
 # Fixes that change behavior are generated only when a check shows the change is harmless:
 #   cleartext / ATS: only when no plain-http URL appears in the project;
 #   export compliance: only when no encryption code or library appears in the project;
@@ -259,6 +259,37 @@ def build_fixes(project: Project, findings: list[Finding]) -> tuple[Edits, list[
                 done_any = True
             if not done_any:
                 skipped.append(f"{f.rule_id}: {f.location} (no .entitlements file to add aps-environment to)")
+        elif f.rule_id == "play.fgs_type_permission":
+            m = re.search(r"manifest lacks (FOREGROUND_SERVICE_\w+)", f.detail)
+            t = ed.get(f.location)
+            if not m or t is None or f"android.permission.{m.group(1)}" in t:
+                skipped.append(f"{f.rule_id}: {f.location}")
+                continue
+            i = t.find("<application")
+            if i < 0:
+                skipped.append(f"{f.rule_id}: {f.location}")
+                continue
+            ed.set(f.location, t[:i] + f'<uses-permission android:name="android.permission.{m.group(1)}"/>\n    ' + t[i:])
+        elif f.rule_id == "play.debuggable_gradle":
+            t = ed.get(f.location)
+            if t is None:
+                skipped.append(f"{f.rule_id}: {f.location}")
+                continue
+            from .checks_extra import _REL_BLOCK
+            new, pos = t, 0
+            for m in _REL_BLOCK.finditer(t):
+                depth, i = 1, m.end()
+                while i < len(t) and depth:
+                    depth += (t[i] == "{") - (t[i] == "}")
+                    i += 1
+                body = t[m.end():i]
+                fixed = re.sub(r"(\b(?:is)?[dD]ebuggable\s*(?:=\s*)?)true\b", r"\1false", body)
+                if fixed != body:
+                    new = new.replace(body, fixed, 1)
+            if new != t:
+                ed.set(f.location, new)
+            else:
+                skipped.append(f"{f.rule_id}: {f.location}")
         elif f.rule_id == "apple.apple_pay_entitlement":
             files = [l for l, _ in project.entitlements if l.endswith(".entitlements")]
             done_any = False

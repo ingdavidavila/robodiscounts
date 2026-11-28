@@ -164,6 +164,10 @@ ATOMS = {
   ("Placeholder text, empty websites and other temporary content are scrubbed before submission", "P", ["both.placeholder_content"], "finds lorem ipsum and TODO placeholders in store listing files only (design-time text in app resources is too common to search); empty websites and other temporary content need a person"),
   ("The app was tested on-device and includes demo account details if it has a login", "N", [], "needs the running app and the console"),
  ],
+ "apple.guideline.2.3.12": [
+  ("The What's New text is at most 4000 characters", "A", ["listing.apple_release_notes"], "fastlane release_notes.txt"),
+  ("What's New clearly describes new features and product changes", "N", [], "needs a person"),
+ ],
  "apple.guideline.2.5.5": [
   ("Apps are fully functional on IPv6-only networks", "P", ["apple.ipv4_only"], "finds IPv4 address literals and IPv4-only APIs; real IPv6-only behavior needs runtime testing"),
  ],
@@ -206,11 +210,14 @@ ATOMS = {
  "apple.bundle_id": [
   ("The bundle ID contains only letters, digits, hyphens and periods", "A", ["apple.bundle_id_format"], ""),
  ],
+ "google.version_code": [
+  ("versionCode is a positive integer no greater than 2100000000", "A", ["play.version_code"], "literal values in Gradle files"),
+ ],
  "google.application_id": [
   ("The application ID has at least two segments, each starting with a letter, with only letters, digits and underscores", "A", ["play.application_id"], "reads applicationId in Gradle files when it is a literal"),
  ],
  "apple.required_reason_api": [
-  ("Required-reason APIs used by the app's own native code are declared with a reason in its privacy manifest", "A", ["apple.required_reason_api"], "text search against Apple's official API lists"),
+  ("Required-reason APIs used by the app's own native code are declared with a reason in its privacy manifest", "P", ["apple.required_reason_api"], "finds API names by text search against Apple's official list; usage in libraries, other languages or generated code is missed"),
   ("Required-reason APIs used by third-party SDKs are covered by the SDK's manifest", "N", [], "needs the installed Pods or frameworks, which a source checkout does not contain"),
   ("Declared reason codes are valid for the API category", "A", ["apple.reason_codes"], "checks the manifest against Apple's reason list"),
  ],
@@ -231,6 +238,7 @@ ATOMS = {
  ],
  "apple.version_keys": [
   ("Info.plist has CFBundleShortVersionString and CFBundleVersion", "A", ["apple.version_keys"], ""),
+  ("The version strings have the documented format (digits and periods; at most three integers for the short version)", "A", ["apple.version_format"], "literal values only; build variables are not resolved"),
  ],
  "apple.app_icon": [
   ("The app icon set has a 1024x1024 image", "A", ["apple.app_icon"], "size only"),
@@ -276,6 +284,8 @@ ATOMS = {
  ],
  "google.fgs_types": [
   ("Foreground services declare a foreground service type", "P", ["play.fgs_type"], "heuristic: cannot tell which services run in the foreground"),
+  ("Declared foreground service types are ones Android defines", "A", ["play.fgs_type_invalid"], ""),
+  ("Each declared foreground service type has its FOREGROUND_SERVICE permission", "A", ["play.fgs_type_permission"], "reads the project's manifests; permissions merged from libraries are not visible"),
  ],
  "google.signing": [
   ("Release builds are not signed with the debug key", "A", ["play.release_debug_signing"], "debug-key check on Gradle files"),
@@ -304,6 +314,19 @@ ATOMS = {
  "google.listing_text": [
   ("Title, short description and full description respect their limits", "A", ["listing.play_text_limits"], "fastlane and F-Droid metadata files"),
  ],
+ "apple.listing_keywords": [
+  ("Keywords are provided", "A", ["listing.apple_keywords_present"], "judged only when the project keeps a default-language Apple metadata folder"),
+  ("Each keyword is longer than two characters", "A", ["listing.apple_keyword_length"], "fastlane keywords.txt"),
+ ],
+ "google.listing_images": [
+  ("The app icon is a 32-bit PNG with alpha, 512 x 512 px, at most 1024 KB", "A", ["listing.play_icon"], "fastlane and F-Droid image folders"),
+  ("The feature graphic is 1024 x 500 px", "A", ["listing.play_feature_size"], "fastlane and F-Droid image folders"),
+  ("The feature graphic is a JPEG or 24-bit PNG without alpha", "A", ["listing.play_feature_alpha"], "fastlane and F-Droid image folders"),
+  ("A feature graphic is provided", "A", ["listing.play_feature_missing"], "judged only when the project keeps other Play listing images"),
+ ],
+ "google.listing_required_text": [
+  ("A title, short description and full description are provided for each listing language", "A", ["listing.play_required_text"], "fastlane and F-Droid metadata files"),
+ ],
  "google.listing_screenshots": [
   ("The listing has two to eight phone screenshots", "A", ["listing.play_screenshots"], "count"),
   ("Phone screenshots are PNG or JPEG, up to 8 MB, each side 320 to 3,840 px", "A", ["listing.play_screenshot_sizes"], "fastlane and F-Droid screenshot folders"),
@@ -312,7 +335,7 @@ ATOMS = {
   ("The content rating questionnaire is answered honestly", "N", [], "answers live in Play Console; the tool only gives hints (rating_hints)"),
  ],
  "google.cleartext": [
-  ("The app does not allow cleartext traffic by default", "A", ["play.cleartext"], "manifest attribute; a manifest placeholder that resolves to true is not followed"),
+  ("The app does not allow cleartext traffic by default", "A", ["play.cleartext"], "manifest attribute, including a Gradle manifest placeholder that resolves to a literal"),
   ("A network security config does not allow cleartext for every domain", "A", ["play.cleartext_config"], "base-config attribute"),
  ],
  "google.ads": [
@@ -357,6 +380,11 @@ REMOVE_ITEMS = {
 }
 
 NEW_ITEMS = [
+    ("apple.listing_keywords", "App Store keywords", "apple",
+     "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information"),
+    ("google.listing_images", "App icon and feature graphic", "google", "https://support.google.com/googleplay/android-developer/answer/9866151"),
+    ("google.listing_required_text", "Required listing text", "google", "https://support.google.com/googleplay/android-developer/answer/9866151"),
+    ("google.version_code", "versionCode range", "google", "https://developer.android.com/studio/publish/versioning"),
     ("apple.privacy_manifest_keys", "Privacy manifest key types and tracking declaration", "apple",
      "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytracking"),
     ("apple.bundle_id", "Bundle ID format", "apple",
@@ -376,7 +404,7 @@ def main():
             it = {"id": iid, "store": store, "source": src, "title": title, "class": "partial", "rules": [], "reason": ""}
             d["items"].append(it)
             by_id[iid] = it
-    missing = [k for k in ATOMS if k not in by_id]
+    missing = [k for k in ATOMS if k not in by_id and k not in REMOVE_ITEMS]
     if missing:
         raise SystemExit(f"unknown catalog ids: {missing}")
     d["items"] = [i for i in d["items"] if i["id"] not in REMOVE_ITEMS]

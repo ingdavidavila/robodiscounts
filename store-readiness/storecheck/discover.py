@@ -81,6 +81,7 @@ class Project:
         self.appicon_sets: list[Path] = []                             # Contents.json of *.appiconset
         self.has_icon_composer = False                                 # Xcode 26 *.icon bundle
         self.listing_files: list[Path] = []                            # fastlane / F-Droid store text files
+        self.listing_images: list[Path] = []                           # Play icon and feature graphic images
         self.screenshots: list[Path] = []                              # store screenshot images
         self.localized_plist_keys: set[str] = set()   # usage keys found in InfoPlist.strings
         self.passed: list[tuple[str, str]] = []
@@ -166,7 +167,7 @@ _LOCK_NAMES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "pubspec.lock
 # Info.plist is often renamed per build variant: Wikipedia-Info.plist, Info-iOS.plist, Alpha-Info.plist
 _INFO_PLIST_RX = re.compile(r"(?i)^(.*[-_.])?info([-_.].*)?\.plist$")
 LISTING_NAMES = {"name.txt", "subtitle.txt", "description.txt", "keywords.txt", "promotional_text.txt",
-                 "title.txt", "short_description.txt", "full_description.txt", "privacy_url.txt"}
+                 "title.txt", "short_description.txt", "full_description.txt", "privacy_url.txt", "release_notes.txt"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
 _CONFIG_NAMES = {"project.pbxproj", "app.json", "config.xml", "ProjectSettings.asset", "export_presets.cfg"}
 _APP_CONFIG_RX = re.compile(r"(app\.config\.(js|ts|json|mjs|cjs)|nativescript\.config\.(js|ts|json)|[^/]+\.csproj)$")
@@ -287,6 +288,8 @@ def _collect_store_assets(proj: Project, f: Path, rel: str, name: str, suffix: s
         proj.listing_files.append(f)
     elif suffix in IMAGE_SUFFIXES and in_listing and any("screenshots" in x for x in parts[:-1]):
         proj.screenshots.append(f)
+    elif suffix in IMAGE_SUFFIXES and in_listing and f.stem.lower() in ("icon", "featuregraphic") and "images" in parts[:-1]:
+        proj.listing_images.append(f)
 
 
 def _read_localized_keys(proj: Project, f: Path) -> None:

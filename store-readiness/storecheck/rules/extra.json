@@ -1372,6 +1372,163 @@
    "fix": "Remove debuggable true (isDebuggable = true in Kotlin) from the release build type; Google Play rejects debuggable builds.",
    "source": "https://developer.android.com/studio/publish/preparing",
    "verified": "2026-11-28 (same page as play.debuggable)"
+  },
+  {
+   "id": "play.fgs_type_invalid",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Unknown foreground service type",
+   "check": {
+    "type": "android_fgs_type_invalid"
+   },
+   "fix": "foregroundServiceType must be one of camera, connectedDevice, dataSync, health, location, mediaPlayback, mediaProjection, microphone, phoneCall, remoteMessaging, shortService, specialUse, systemExempted.",
+   "source": "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.fgs_type_permission",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Foreground service type without its permission",
+   "check": {
+    "type": "android_fgs_type_permission"
+   },
+   "fix": "Apps targeting Android 14 must declare the matching permission for each foreground service type (for example FOREGROUND_SERVICE_CAMERA for camera). shortService needs none.",
+   "source": "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+   "verified": "2026-11-28 (permission table read from the page)"
+  },
+  {
+   "id": "play.version_code",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "blocker",
+   "title": "versionCode outside Google Play's range",
+   "check": {
+    "type": "android_version_code"
+   },
+   "fix": "versionCode must be a positive integer; the greatest value Google Play allows is 2100000000.",
+   "source": "https://developer.android.com/studio/publish/versioning",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.version_format",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Bundle version string has the wrong format",
+   "check": {
+    "type": "apple_version_format"
+   },
+   "fix": "CFBundleShortVersionString is up to three period-separated integers (such as 10.14.1) with only digits and periods; CFBundleVersion is period-separated integers.",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring",
+   "verified": "2026-11-28 (Apple says 'three'; the App Store also accepts one or two integers, so only more than three or other characters are flagged)"
+  },
+  {
+   "id": "listing.apple_release_notes",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "What's New text over the limit",
+   "check": {
+    "type": "apple_release_notes_limit",
+    "max": 4000
+   },
+   "fix": "The What's New text is limited to 4000 characters.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_icon",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play app icon format",
+   "check": {
+    "type": "play_icon"
+   },
+   "fix": "The Play app icon must be a 32-bit PNG with alpha, 512 x 512 px, at most 1024 KB.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_size",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play feature graphic size",
+   "check": {
+    "type": "play_feature_graphic_size"
+   },
+   "fix": "The feature graphic must be 1024 x 500 px.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_alpha",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play feature graphic has an alpha channel",
+   "check": {
+    "type": "play_feature_graphic_alpha"
+   },
+   "fix": "The feature graphic must be a JPEG or a 24-bit PNG without alpha.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_missing",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "advisory",
+   "title": "Play feature graphic missing",
+   "check": {
+    "type": "play_feature_graphic_missing"
+   },
+   "fix": "You must provide a feature graphic (1024 x 500 px) to publish your store listing. Add featureGraphic.png next to icon.png.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_required_text",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play listing text missing",
+   "check": {
+    "type": "play_required_text"
+   },
+   "fix": "Provide a title, a short description and a full description for each listing language.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.apple_keywords_present",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store keywords missing",
+   "check": {
+    "type": "apple_keywords_present"
+   },
+   "fix": "Keywords are required: provide one or more keywords, up to 100 bytes in total.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.apple_keyword_length",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store keyword too short",
+   "check": {
+    "type": "apple_keyword_length"
+   },
+   "fix": "Each keyword must be longer than two characters.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
   }
  ]
 }

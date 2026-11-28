@@ -78,6 +78,18 @@
      "loc": "PoTokenWeb",
      "verdict": "tp",
      "note": "PoTokenWebView calls addJavascriptInterface; whether the loaded content is trusted is for the developer to confirm"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "fastlane/metadata/android/en-US/images/icon.png",
+     "verdict": "tp",
+     "note": "icon.png is 192x192; Play requires 512x512 (read with png_format and checked against the page)"
+    },
+    {
+     "rule": "listing.play_required_text",
+     "loc": "fastlane/metadata/android/en-US",
+     "verdict": "tp",
+     "note": "no title.txt in the default-language folder (F-Droid layout); Play requires a title"
     }
    ],
    "must_find": [
@@ -103,7 +115,20 @@
    "repo": "tuskyapp/Tusky",
    "commit": "43ae0bb4556392393a3d759ce42a93f3a003e83a",
    "stack": "android-native",
-   "labels": [],
+   "labels": [
+    {
+     "rule": "listing.play_feature_alpha",
+     "loc": "featureGraphic.png",
+     "verdict": "tp",
+     "note": "RGBA PNG; Play requires no alpha (page text)"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "tp",
+     "note": "192x192; Play requires 512x512"
+    }
+   ],
    "must_find": [],
    "must_not": [
     {
@@ -221,6 +246,12 @@
      "loc": "android/app/src/main/res/xml/network_security_config.xml",
      "verdict": "tp",
      "note": "base-config cleartextTrafficPermitted=true, referenced by the main manifest"
+    },
+    {
+     "rule": "listing.play_feature_missing",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "icon.png and tvBanner.png in the Play images folder, no featureGraphic.png"
     }
    ],
    "must_find": [
@@ -282,6 +313,24 @@
      "loc": "app/ios/ShareExtension/Info.plist",
      "verdict": "tp",
      "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "unverified",
+     "note": "indexed palette PNG with transparency (colour type 3), not literally 32-bit RGBA; whether Play rejects it is not stated"
+    },
+    {
+     "rule": "listing.play_required_text",
+     "loc": "fastlane/metadata/android/en-US",
+     "verdict": "tp",
+     "note": "no title.txt"
+    },
+    {
+     "rule": "listing.play_feature_missing",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no featureGraphic.png"
     }
    ],
    "must_find": [
@@ -410,6 +459,12 @@
      "loc": "pubspec.lock",
      "verdict": "tp",
      "note": "Flutter and plugins on Apple's list"
+    },
+    {
+     "rule": "listing.play_feature_alpha",
+     "loc": "featureGraphic.png",
+     "verdict": "tp",
+     "note": "RGBA PNG; Play requires no alpha"
     }
    ],
    "must_find": [
@@ -1575,6 +1630,12 @@
      "loc": "App_Resources/Android/src/main/AndroidManifest.xml",
      "verdict": "tp",
      "note": "usesCleartextTraffic=true in AndroidManifest"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "unverified",
+     "note": "24-bit RGB PNG; the page says 32-bit with alpha but real enforcement of a missing alpha channel is not stated"
     }
    ],
    "must_find": [

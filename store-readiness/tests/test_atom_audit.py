@@ -104,8 +104,7 @@ class AtomProbes(unittest.TestCase):
         self.assertIs(has({"app/src/main/AndroidManifest.xml":M('android:usesCleartextTraffic="true"')},"play.cleartext"), True)
 
     def test_cleartext_manifest_placeholder(self):
-        # KNOWN GAP: a manifest placeholder that resolves to true is not followed (stated in the atom's reason)
-        self.assertIs(has({"app/src/main/AndroidManifest.xml":M('android:usesCleartextTraffic="${cleartext}"'),"app/build.gradle":'android { defaultConfig { manifestPlaceholders = [cleartext: "true"] } }'},"play.cleartext"), False)
+        self.assertIs(has({"app/src/main/AndroidManifest.xml":M('android:usesCleartextTraffic="${cleartext}"'),"app/build.gradle":'android { defaultConfig { manifestPlaceholders = [cleartext: "true"] } }'},"play.cleartext"), True)
 
     def test_target_sdk_literal_low(self):
         self.assertIs(has({"app/src/main/AndroidManifest.xml":M(),"app/build.gradle":'android { defaultConfig { targetSdkVersion 30 } }'},"play.target_sdk"), True)

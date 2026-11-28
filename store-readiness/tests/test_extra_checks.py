@@ -248,7 +248,7 @@ class BothExtra(Base):
         self.w("fastlane/metadata/android/en-US/title.txt", "T" * 30)
         self.w("fastlane/metadata/android/en-US/short_description.txt", "S" * 81)
         f, _ = self.ids()
-        got = {(x.rule_id, Path(x.location).name) for x in f if x.rule_id.startswith("listing.")}
+        got = {(x.rule_id, Path(x.location).name) for x in f if x.rule_id.startswith("listing.") and x.rule_id != "listing.play_required_text"}
         self.assertEqual(got, {("listing.apple_text_limits", "name.txt"), ("listing.apple_text_limits", "keywords.txt"),
                                ("listing.play_text_limits", "short_description.txt")})
 
@@ -484,6 +484,23 @@ class FixPatches(Base):
         self.assertIn("apple.push_entitlement", {f.rule_id for f in before})
         self.assertNotIn("apple.push_entitlement", {f.rule_id for f in after})
         self.assertIn("aps-environment", (self.root / "App/A.entitlements").read_text(encoding="utf-8"))
+
+    def test_missing_foreground_service_permission_is_added(self):
+        self.w("app/src/main/AndroidManifest.xml",
+               f'<manifest {NS}><application><service android:name=".S" android:foregroundServiceType="location"/></application></manifest>')
+        before, after, _ = self.apply_and_rescan("google")
+        self.assertIn("play.fgs_type_permission", {f.rule_id for f in before})
+        self.assertNotIn("play.fgs_type_permission", {f.rule_id for f in after})
+        self.assertIn("FOREGROUND_SERVICE_LOCATION", (self.root / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
+
+    def test_release_debuggable_in_gradle_is_switched_off(self):
+        self.w("app/src/main/AndroidManifest.xml", f'<manifest {NS}><application android:label="x"/></manifest>')
+        self.w("app/build.gradle", "android { buildTypes { debug { debuggable true } release { debuggable true\n minifyEnabled true } } }")
+        before, after, _ = self.apply_and_rescan("google")
+        self.assertIn("play.debuggable_gradle", {f.rule_id for f in before})
+        self.assertNotIn("play.debuggable_gradle", {f.rule_id for f in after})
+        text = (self.root / "app/build.gradle").read_text(encoding="utf-8")
+        self.assertIn("debug { debuggable true }", text)         # the debug build type is left alone
 
     def test_never_edits_files_and_reports_what_it_skips(self):
         from storecheck import fixes

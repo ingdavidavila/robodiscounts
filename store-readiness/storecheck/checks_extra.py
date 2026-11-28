@@ -828,6 +828,161 @@ def android_gradle_release_debuggable(p: Project, a: dict):
     return out
 
 
+_VALID_FGS = {"camera", "connectedDevice", "dataSync", "health", "location", "mediaPlayback", "mediaProjection",
+              "microphone", "phoneCall", "remoteMessaging", "shortService", "specialUse", "systemExempted"}
+_FGS_PERMISSION = {"camera": "FOREGROUND_SERVICE_CAMERA", "connectedDevice": "FOREGROUND_SERVICE_CONNECTED_DEVICE",
+                   "dataSync": "FOREGROUND_SERVICE_DATA_SYNC", "health": "FOREGROUND_SERVICE_HEALTH",
+                   "location": "FOREGROUND_SERVICE_LOCATION", "mediaPlayback": "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+                   "mediaProjection": "FOREGROUND_SERVICE_MEDIA_PROJECTION", "microphone": "FOREGROUND_SERVICE_MICROPHONE",
+                   "phoneCall": "FOREGROUND_SERVICE_PHONE_CALL", "remoteMessaging": "FOREGROUND_SERVICE_REMOTE_MESSAGING",
+                   "specialUse": "FOREGROUND_SERVICE_SPECIAL_USE", "systemExempted": "FOREGROUND_SERVICE_SYSTEM_EXEMPTED"}
+
+
+def _fgs_types(p: Project):
+    from .checks import ANDROID, _manifest_roots
+    for label, root in _manifest_roots(p):
+        for svc in root.iter("service"):
+            t = svc.get(ANDROID + "foregroundServiceType")
+            if t:
+                yield label, svc.get(ANDROID + "name", "?"), [x.strip() for x in t.split("|") if x.strip()]
+
+
+def android_fgs_type_invalid(p: Project, a: dict):
+    """Declared foregroundServiceType values must be ones Android 14 defines."""
+    return [(label, f"service {name}: '{t}' is not a foreground service type")
+            for label, name, types in _fgs_types(p) for t in types if t not in _VALID_FGS and "@" not in t]
+
+
+def android_fgs_type_permission(p: Project, a: dict):
+    """Android 14: each foreground service type needs its FOREGROUND_SERVICE_<TYPE> permission in the manifest."""
+    declared = _declared_permissions(p)
+    return [(label, f"service {name} declares type '{t}' but the manifest lacks {_FGS_PERMISSION[t]}")
+            for label, name, types in _fgs_types(p) for t in types
+            if t in _FGS_PERMISSION and _FGS_PERMISSION[t] not in declared]
+
+
+def android_version_code(p: Project, a: dict):
+    """versionCode must be a positive integer no greater than 2100000000 (Google Play's maximum)."""
+    out = []
+    for rel, text in p.sdk_sources:
+        if rel.replace("\\", "/").rsplit("/", 1)[-1] not in ("build.gradle", "build.gradle.kts"):
+            continue
+        for m in re.finditer(r"\bversionCode\s*(?:=\s*)?(-?\d+)\b", text):
+            v = int(m.group(1))
+            if v <= 0 or v > 2100000000:
+                out.append((rel, f"versionCode {v} is outside 1 to 2100000000"))
+    return out
+
+
+def apple_version_format(p: Project, a: dict):
+    """CFBundleShortVersionString: up to three period-separated integers; CFBundleVersion: period-separated integers."""
+    out = []
+    for label, d in p.plists:
+        if label in p.synthetic_plists:
+            continue
+        sv, bv = d.get("CFBundleShortVersionString"), d.get("CFBundleVersion")
+        if isinstance(sv, str) and "$" not in sv and sv != "localized" \
+                and not re.fullmatch(r"\d+(\.\d+){0,2}", sv.strip()):
+            out.append((label, f"CFBundleShortVersionString {sv.strip()!r} must be up to three period-separated integers"))
+        if isinstance(bv, str) and "$" not in bv and bv != "localized" and not re.fullmatch(r"\d+(\.\d+)*", bv.strip()):
+            out.append((label, f"CFBundleVersion {bv.strip()!r} must be period-separated integers"))
+    return out
+
+
+def apple_release_notes_limit(p: Project, a: dict):
+    out = []
+    for f in p.listing_files:
+        if f.name == "release_notes.txt" and not _is_android_listing(f.relative_to(p.root)):
+            n = len(f.read_text(encoding="utf-8", errors="ignore").rstrip("\n"))
+            if n > a["max"]:
+                out.append((f.relative_to(p.root).as_posix(), f"{n} characters, limit {a['max']}"))
+    return out
+
+
+def _play_images(p: Project, stem: str):
+    return [f for f in p.listing_images if f.stem.lower() == stem and _is_android_listing(f.relative_to(p.root))]
+
+
+def play_icon(p: Project, a: dict):
+    """Play app icon: 32-bit PNG with alpha, 512 x 512 px, at most 1024 KB."""
+    from .media import png_format
+    out = []
+    for f in _play_images(p, "icon"):
+        rel, fmt, size = f.relative_to(p.root).as_posix(), png_format(f), image_size(f)
+        if fmt is None:
+            out.append((rel, "the icon must be a PNG"))
+            continue
+        if size and size != (512, 512):
+            out.append((rel, f"{size[0]}x{size[1]}: the icon must be 512 x 512 px"))
+        if fmt[0] != 6 or fmt[1] != 8:
+            out.append((rel, "the icon must be a 32-bit PNG with an alpha channel"))
+        if f.stat().st_size > 1024 * 1024:
+            out.append((rel, "the icon is larger than 1024 KB"))
+    return out
+
+
+def play_feature_graphic_size(p: Project, a: dict):
+    return [(f.relative_to(p.root).as_posix(), f"{s[0]}x{s[1]}: the feature graphic must be 1024 x 500 px")
+            for f in _play_images(p, "featuregraphic") for s in [image_size(f)] if s and s != (1024, 500)]
+
+
+def play_feature_graphic_alpha(p: Project, a: dict):
+    from .media import has_alpha
+    return [(f.relative_to(p.root).as_posix(), "the feature graphic must be a JPEG or a 24-bit PNG without alpha")
+            for f in _play_images(p, "featuregraphic") if has_alpha(f)]
+
+
+def play_feature_graphic_missing(p: Project, a: dict):
+    """Play requires a feature graphic. Only judged when the project keeps Play listing images (an icon or screenshots)."""
+    have_images = any(_is_android_listing(f.relative_to(p.root)) for f in p.listing_images + p.screenshots)
+    if have_images and not _play_images(p, "featuregraphic"):
+        return [("(project)", "the Play listing images have no featureGraphic")]
+    return []
+
+
+def play_required_text(p: Project, a: dict):
+    """Play requires a title, a short description and a full description in the default language.
+
+    Only a default-language folder (en-US, en-GB or en) is judged: other translations may legitimately fall back."""
+    locales: dict = {}
+    for f in p.listing_files:
+        rel = f.relative_to(p.root)
+        if _is_android_listing(rel) and f.parent.name in ("en-US", "en-GB", "en") \
+                and f.name in ("title.txt", "short_description.txt", "full_description.txt"):
+            locales.setdefault(f.parent, {})[f.name] = f.read_text(encoding="utf-8", errors="ignore").strip()
+    out = []
+    for d, files in locales.items():
+        for name in ("title.txt", "short_description.txt", "full_description.txt"):
+            if not files.get(name):
+                out.append((d.relative_to(p.root).as_posix(), f"{name} is missing or empty"))
+    return out
+
+
+def _apple_default_keywords(p: Project):
+    """(folder, keyword list or None) for the default-language Apple metadata folder, when the project keeps one."""
+    out = []
+    for f in p.listing_files:
+        rel = f.relative_to(p.root)
+        if not _is_android_listing(rel) and f.parent.name in ("en-US", "en-GB", "en", "default") and f.name == "name.txt":
+            kw = f.parent / "keywords.txt"
+            out.append((f.parent, kw.read_text(encoding="utf-8", errors="ignore") if kw.exists() else None))
+    return out
+
+
+def apple_keywords_present(p: Project, a: dict):
+    return [(d.relative_to(p.root).as_posix(), "keywords.txt is missing or empty (keywords are required)")
+            for d, kw in _apple_default_keywords(p) if kw is None or not kw.strip()]
+
+
+def apple_keyword_length(p: Project, a: dict):
+    out = []
+    for d, kw in _apple_default_keywords(p):
+        short = [k.strip() for k in (kw or "").split(",") if k.strip() and len(k.strip()) <= 2]
+        if short:
+            out.append((d.relative_to(p.root).as_posix(), f"keywords of two characters or fewer: {', '.join(short[:5])}"))
+    return out
+
+
 def placeholder_content(p: Project, a: dict):
     """Placeholder text left in store listing files (App Review 2.1 asks for it to be scrubbed).
 
@@ -896,7 +1051,10 @@ CHECKS_EXTRA = {f.__name__: f for f in (
     apple_screen_recording_consent, both_remote_web_content, play_webview_js_interface,
     apple_required_reason_api, apple_third_party_sdk_manifest, apple_private_api, apple_web_engine,
     apple_ipad_support, apple_iap_restore, ios_signal_note, apple_pay_entitlement, android_ads_combo, apple_ads_in_extensions_spm, placeholder_content, apple_privacy_manifest_consistency, android_application_id,
-    apple_bundle_id_format, android_gradle_release_debuggable,
+    apple_bundle_id_format, android_gradle_release_debuggable, android_fgs_type_invalid,
+    android_fgs_type_permission, android_version_code, apple_version_format, apple_release_notes_limit, play_icon, play_feature_graphic_size,
+    play_feature_graphic_alpha, play_feature_graphic_missing, play_required_text, apple_keywords_present,
+    apple_keyword_length,
     apple_reason_codes_valid, apple_usage_string_quality, android_cleartext_config, play_screenshot_sizes,
     android_exported_missing, android_fgs_type_missing, android_release_debug_signing, ios_app_icon,
     ios_launch_screen, ios_deployment_target, ios_xcode_version, ios_push_entitlement, ios_background_modes,

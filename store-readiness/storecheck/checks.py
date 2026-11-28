@@ -43,9 +43,22 @@ def android_attr(p: Project, a: dict):
     out = []
     for m, root in _manifest_roots(p):
         app = root.find("application")
-        if app is not None and app.get(ANDROID + a["attr"]) == a["bad_value"]:
+        v = app.get(ANDROID + a["attr"]) if app is not None else None
+        if v and v.startswith("${") and v.endswith("}"):
+            v = _placeholder_value(p, v[2:-1]) or v        # a Gradle manifest placeholder that resolves to a literal
+        if v == a["bad_value"]:
             out.append((m, f'android:{a["attr"]}="{a["bad_value"]}"'))
     return out
+
+
+def _placeholder_value(p: Project, name: str):
+    rx = re.compile(r"[\"']?" + re.escape(name) + r"[\"']?\s*[:=]\s*[\"']([^\"']+)[\"']")
+    for _, text in p.sdk_sources:
+        for block in re.finditer(r"manifestPlaceholders[^\n]*", text):
+            m = rx.search(text[block.start():block.start() + 400])
+            if m:
+                return m.group(1)
+    return None
 
 
 _TARGET_RX = re.compile(r"\btargetSdk(?:Version)?[\"']?\s*(?:=|:|\s)\s*[\"']?(\d+)\b")

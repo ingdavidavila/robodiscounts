@@ -32,3 +32,24 @@ def image_size(path: Path) -> tuple[int, int] | None:
                 return w, h
             i += 2 + seg
     return None
+
+
+def png_format(path: Path):
+    """(color_type, bit_depth, has_transparency_chunk) of a PNG, or None. color_type 6 is RGBA, 2 is RGB."""
+    try:
+        with open(path, "rb") as f:
+            data = f.read(1 << 20)
+    except OSError:
+        return None
+    if not data.startswith(PNG_SIG) or len(data) < 33:
+        return None
+    bit_depth, color_type = data[24], data[25]
+    return color_type, bit_depth, b"tRNS" in data[33:]
+
+
+def has_alpha(path: Path):
+    """True/False for PNG (alpha channel or tRNS), False for JPEG, None if unreadable."""
+    f = png_format(path)
+    if f:
+        return f[0] in (4, 6) or f[2]
+    return False if image_size(path) else None
