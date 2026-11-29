@@ -150,5 +150,198 @@
    }
   ],
   "note": "Measured on the tuning set llm_eval.json after prompts were tuned on those same cases; an upper bound, not scored by D9."
+ },
+ "llm_live": {
+  "model": "qwen2.5-3b-instruct-q4_k_m",
+  "date": "2026-11-29",
+  "eval_file": "benchmark/llm_eval_heldout.json",
+  "correct": 8,
+  "total": 14,
+  "cases": [
+   {
+    "id": "h.min.concern",
+    "expect": "concern",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.min.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.min.ok.helpweb",
+    "expect": "ok",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.meta.concern",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.meta.ok.consistent",
+    "expect": "ok",
+    "got": "concern",
+    "ok": false
+   },
+   {
+    "id": "h.meta.ok.plain",
+    "expect": "ok",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.perm.concern.short",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.perm.ok",
+    "expect": "ok",
+    "got": "concern",
+    "ok": false
+   },
+   {
+    "id": "h.perm.concern.empty",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.ugc.concern",
+    "expect": "concern",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.ugc.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.ugc.ok.split",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.listing.a",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.listing.b",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   }
+  ],
+  "file": "qwen2.5-3b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-3B-Instruct-GGUF, sha256 626b4a66...c62d)",
+  "quantization": "Q4_K_M",
+  "server": "llama-cpp-python 0.3.38, CPU, 4 threads, n_ctx 8192, temperature 0",
+  "other_models": [
+   {
+    "model": "qwen2.5-1.5b-instruct-q4_k_m",
+    "date": "2026-11-29",
+    "eval_file": "benchmark/llm_eval_heldout.json",
+    "correct": 7,
+    "total": 14,
+    "cases": [
+     {
+      "id": "h.min.concern",
+      "expect": "concern",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.min.ok",
+      "expect": "ok",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "h.min.ok.helpweb",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.meta.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.meta.ok.consistent",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.meta.ok.plain",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.perm.concern.short",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.perm.ok",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.perm.concern.empty",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.ugc.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.ugc.ok",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.ugc.ok.split",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.listing.a",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "h.listing.b",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     }
+    ],
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-1.5B-Instruct-GGUF, sha256 6a1a2eb6...a407)",
+    "quantization": "Q4_K_M"
+   }
+  ]
  }
 }

@@ -58,3 +58,47 @@ Original prompt, both sizes: most "ok" cases came back "concern" or "unclear" (b
 - Only Qwen2.5 1.5B and 3B were tried. Nothing was measured on the larger default (`qwen2.5-coder:14b`).
 - The eval cases are tiny scripted projects. Real apps have far more code, and the evidence selection (bounded excerpts, first match per file) may miss the relevant lines.
 - I think the eval cases themselves are fine; I did not edit them. One observation: `ugc_moderation` expects "concern" only when none of report/block/filter exist, which is a lenient reading of the store rules (Apple expects all of them), so a pass on "ok" here does not show the app meets guideline 1.2.
+
+## Held-out result (2026-11-29)
+
+Measured on `framework/benchmark/llm_eval_heldout.json` (14 cases I had not seen), with the prompts, rubrics and `llm.py` exactly as in the tuned version above. No prompt was edited for this run. Same servers and Q4_K_M files as above; command `python -m storecheck.measure --llm-url http://localhost:11434/v1 --llm-model <name> --no-history`. The 3B result is recorded as `llm_live`, the 1.5B result under `llm_live.other_models`.
+
+| | tuning set (10, tuned on) | held-out (14) |
+|---|---|---|
+| qwen2.5-3b-instruct Q4_K_M | 9/10 (90%) | **8/14 (57%)** |
+| qwen2.5-1.5b-instruct Q4_K_M | 5/10 (50%) | **7/14 (50%)** |
+
+D9 on the scorecard is now 87.1% (0.5 x 18/18 + 0.2 x 7/7 + 0.3 x 8/14).
+
+Per case (expected / 3B / 1.5B; ✔ correct):
+
+| case | expected | 3B | 1.5B |
+|---|---|---|---|
+| h.min.concern | concern | unclear ✘ | unclear ✘ |
+| h.min.ok | ok | ok ✔ | ok ✔ |
+| h.min.ok.helpweb | ok | unclear ✘ | unclear ✘ |
+| h.meta.concern | concern | ✔ | ✔ |
+| h.meta.ok.consistent | ok | concern ✘ | unclear ✘ |
+| h.meta.ok.plain | ok | unclear ✘ | concern ✘ |
+| h.perm.concern.short | concern | ✔ | ✔ |
+| h.perm.ok | ok | concern ✘ | concern ✘ |
+| h.perm.concern.empty | concern | ✔ | ✔ |
+| h.ugc.concern | concern | unclear ✘ | concern ✔ |
+| h.ugc.ok | ok | ok ✔ | unclear ✘ |
+| h.ugc.ok.split | ok | ok ✔ | concern ✘ |
+| h.listing.a | valid draft | ✔ | ✔ |
+| h.listing.b | valid draft | ✔ | ✔ |
+
+Why each 3B failure (from the raw replies):
+- **h.min.concern**: the model reached "concern" but its reply was invalid JSON (it put unescaped double quotes inside a quote of the config XML), so the layer rejected it. Right judgment, wrong format.
+- **h.min.ok.helpweb**: same format failure (unescaped quotes in the `loadUrl("...")` quote). Its reasoning also named the app's own features and then still wrote "concern".
+- **h.meta.ok.consistent**: the slot correctly said "none" for a denying sentence, and the verdict was still "concern", contradicting the rule in the rubric.
+- **h.meta.ok.plain**: the slot said "none" but the model then cited "no data collected" and "needs no permissions", which are the example phrases from my rubric, not text from the evidence. They were not grounded, so the concern was downgraded to unclear.
+- **h.perm.ok**: all three usage strings name a purpose and the model still answered "concern", quoting them. This is the same over-flagging seen before tuning.
+- **h.ugc.concern**: same failure as the tuning case `ugc.concern`: all three slots "none", verdict "unclear".
+
+1.5B failures are the same families (template text copied into the reason, a verdict contradicting its own slots, unclear where the slots decide, invalid JSON).
+
+Labels: I read all 14 and none look wrongly labelled. `h.min.ok.helpweb` is a judgment call (a web-view help page inside an app with real features) but "ok" is the defensible label.
+
+**What the gap means.** The 3B drops from 90% to 57% when the cases are new, so the tuning-set 9/10 mostly measured how well the prompts fit those 10 cases and was not an estimate of real accuracy. 57% on 14 cases (one case is about 7 points, so the true rate is uncertain by roughly +/-25 points) is the number to trust, and it is only modestly above what a model biased toward "concern" gets on a set with mixed labels. The 1.5B barely changed (50% to 50%), which fits it never having learned more than the format. The listing drafts and the "concern" cases with obvious text pass; the "ok" cases (does not over-flag) and the rules that need the model to follow its own extracted facts do not, and that is where a small model is not good enough. Two of the six 3B failures are formatting (unescaped quotes), which a tolerant JSON repair could fix, but I was told not to change `llm.py`, so I only note it here.
