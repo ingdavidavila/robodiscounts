@@ -329,14 +329,14 @@ def d8_robustness(syn: dict, real: dict | None) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- D9
-def run_live_eval(url: str, model: str) -> dict:
+def run_live_eval(url: str, model: str, eval_file: str = "benchmark/llm_eval_heldout.json") -> dict:
     """Ask a real model the benchmark questions. Returns {model, date, correct, total, cases} or raises."""
     from . import llm
     from .discover import discover
     from .llm_selftest import _project
     cfg = llm.LLMConfig(url, model, timeout=300)
     cases, correct = [], 0
-    for c in _load("benchmark/llm_eval.json")["cases"]:
+    for c in _load(eval_file)["cases"]:
         project = discover(_project(c["files"]))
         if c["topic"] == "listing_draft":
             r = llm.draft_listing(project, cfg)
@@ -349,7 +349,8 @@ def run_live_eval(url: str, model: str) -> dict:
             raise RuntimeError(f"model not reachable: {r.get('note') or r.get('problems')}")
         correct += ok
         cases.append({"id": c["id"], "expect": c["expect"], "got": got, "ok": ok})
-    return {"model": model, "date": TODAY.isoformat(), "correct": correct, "total": len(cases), "cases": cases}
+    return {"model": model, "date": dt.date.today().isoformat(), "eval_file": eval_file, "correct": correct, "total": len(cases),
+            "cases": cases}
 
 
 def d9_assist() -> dict:
@@ -370,11 +371,13 @@ def d9_assist() -> dict:
               if key in guard_names]
     planned = len(judgment) + 3
     cov = len(built) / planned
-    live = _load("observations.json").get("llm_live")
+    obs = _load("observations.json")
+    live = obs.get("llm_live")           # held-out set only: a score on the tuning set is not an estimate
     live_score = live["correct"] / live["total"] if live and live.get("total") else 0.0
     return {"score": 0.5 * g + 0.2 * cov + 0.3 * live_score, "guardrails": f"{sum(ok for _, ok in guard)}/{len(guard)}",
             "guardrail_failures": [n for n, ok in guard if not ok], "coverage": f"{len(built)}/{planned}",
-            "live": live if live else "NOT MEASURED (counted as 0; run with --llm-url and --llm-model)"}
+            "tuned": obs.get("llm_tuned"),
+            "live": live if live else "NOT MEASURED on the held-out set (counted as 0; run with --llm-url and --llm-model)"}
 
 
 # ---------------------------------------------------------------------------------------------- run
@@ -419,7 +422,10 @@ def render(res: dict, prev: dict | None) -> str:
     if d2.get("readers", {}).get("unverified"):
         L.append("D2 readers not yet verified against an independent reference: " + ", ".join(d2["readers"]["unverified"]))
     d9 = res["dims"]["D9"]
-    L.append(f"D9 guardrails {d9['guardrails']}, jobs covered {d9['coverage']}, live model: " +
+    t = d9.get("tuned")
+    if t:
+        L.append(f"D9 tuning set (not scored, prompts were tuned on it): {t['model']} {t['correct']}/{t['total']}")
+    L.append(f"D9 guardrails {d9['guardrails']}, jobs covered {d9['coverage']}, held-out live model: " +
              (f"{d9['live']['model']} {d9['live']['correct']}/{d9['live']['total']} on {d9['live']['date']}"
               if isinstance(d9["live"], dict) else d9["live"]))
     L.append("D2 real corpus: " + ("measured" if d2["real_measured"] else "NOT MEASURED (pass --corpus; counted as 0)"))
@@ -440,11 +446,14 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--llm-url", help="run the live AI evaluation against this OpenAI-compatible endpoint and record it")
     ap.add_argument("--llm-model", default=None, help="model name for --llm-url")
+    ap.add_argument("--llm-eval", default="benchmark/llm_eval_heldout.json",
+                    help="evaluation set under framework/ (default: the held-out set that D9 scores; llm_eval.json is the "
+                         "tuning set and is recorded separately as llm_tuned)")
     a = ap.parse_args(argv)
     if a.llm_url:
-        live = run_live_eval(a.llm_url, a.llm_model or "qwen2.5-coder:14b")
+        live = run_live_eval(a.llm_url, a.llm_model or "qwen2.5-coder:14b", a.llm_eval)
         obs = _load("observations.json")
-        obs["llm_live"] = live
+        obs["llm_live" if "heldout" in a.llm_eval else "llm_tuned"] = live
         (FW / "observations.json").write_text(json.dumps(obs, indent=1), encoding="utf-8")
         print(f"live AI evaluation recorded: {live['model']} {live['correct']}/{live['total']}")
     if not a.no_history and not (a.log and a.review):

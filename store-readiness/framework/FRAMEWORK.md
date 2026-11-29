@@ -58,10 +58,13 @@ Rules the layer must keep, each enforced in code and tested in `storecheck/llm_s
 - evidence is bounded and secrets and emails are redacted before anything is sent;
 - the endpoint must be local unless `--allow-remote-llm` is given.
 
-Guardrails say the layer is safe with *any* model. They do not say a model is *good*; that is the live part
-(`framework/benchmark/llm_eval.json`, 10 cases a careful reviewer labelled), recorded in
-`framework/observations.json` with the model name and date when someone runs
-`python -m storecheck.measure --llm-url URL --llm-model NAME`. Until then it counts as 0, so D9 cannot pass.
+Guardrails say the layer is safe with *any* model. They do not say a model is *good*; that is the live part. It is
+scored only on a **held-out set** (`framework/benchmark/llm_eval_heldout.json`, 14 cases written after the prompts were
+tuned and never shown to the tuner), recorded in `framework/observations.json` as `llm_live` with the model name and
+date by `python -m storecheck.measure --llm-url URL --llm-model NAME --no-history`. A score on the tuning set
+(`llm_eval.json`, recorded as `llm_tuned`) is shown but not scored: the first live run reached 9/10 on it after the
+prompts were tuned on those same cases, which is an upper bound, not an estimate. Prompts must not be edited against
+the held-out cases. Until a held-out result is recorded it counts as 0, so D9 cannot pass.
 Weights changed 2026-11-27: D9 added at the owner's request, D1 and D2 each gave up 5 points.
 
 ### D1 Requirement coverage

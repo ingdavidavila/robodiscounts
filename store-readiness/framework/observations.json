@@ -6,7 +6,7 @@
  ],
  "note": "Operating systems on which the full test suite has been seen passing. Update only from a real run.",
  "os_evidence": "GitHub Actions run 12 on c8e71c6 (https://github.com/ingdavidavila/robodiscounts/actions/runs/45955115075): full test suite and synthetic scorecard passed on ubuntu, macos and windows, Python 3.10 and 3.13. Windows had failed on runs 8-11 (path separator, test encodings); fixed in c8e71c6.",
- "llm_live": {
+ "llm_tuned": {
   "model": "qwen2.5-3b-instruct-q4_k_m",
   "date": "2026-11-28",
   "correct": 9,
@@ -148,6 +148,7 @@
     "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-1.5B-Instruct-GGUF, sha256 6a1a2eb6...a407)",
     "quantization": "Q4_K_M"
    }
-  ]
+  ],
+  "note": "Measured on the tuning set llm_eval.json after prompts were tuned on those same cases; an upper bound, not scored by D9."
  }
 }

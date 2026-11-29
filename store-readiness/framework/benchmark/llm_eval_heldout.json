@@ -1,0 +1,130 @@
+{
+ "note": "HELD-OUT live-model evaluation set. Written after the tuning session and never shown to it: prompts must not be edited against these cases. Same format and scoring as llm_eval.json. Run: python -m storecheck.measure --llm-eval benchmark/llm_eval_heldout.json --llm-url URL --llm-model NAME --no-history",
+ "cases": [
+  {
+   "id": "h.min.concern",
+   "topic": "min_functionality",
+   "expect": "concern",
+   "files": {
+    "README.md": "Portal Shell is a Cordova shell that opens our company portal at https://portal.example.com. The app contains no content of its own and stores nothing on the device.",
+    "config.xml": "<widget id=\"com.example.portal\"><content src=\"https://portal.example.com/index\"/></widget>"
+   }
+  },
+  {
+   "id": "h.min.ok",
+   "topic": "min_functionality",
+   "expect": "ok",
+   "files": {
+    "README.md": "Pantry is a recipe book that works offline. Recipes live in a local SQLite database, the shopping list syncs when you are online, and you can scan barcodes with the camera to add items.",
+    "app/src/main/java/Db.kt": "val db = Room.databaseBuilder(ctx, PantryDb::class.java, \"pantry\").build()"
+   }
+  },
+  {
+   "id": "h.min.ok.helpweb",
+   "topic": "min_functionality",
+   "expect": "ok",
+   "files": {
+    "README.md": "Kitchen Timer runs several countdown timers at once, keeps local notes per recipe and rings alarms in the background. A help screen shows our FAQ page in a web view.",
+    "app/src/main/java/Help.kt": "class Help { fun show() { webView.loadUrl(\"https://example.com/faq\") } }"
+   }
+  },
+  {
+   "id": "h.meta.concern",
+   "topic": "metadata_accuracy",
+   "expect": "concern",
+   "files": {
+    "fastlane/metadata/android/en-US/full_description.txt": "Privacy first: this app does not collect or share any information about you, ever.",
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"a.b\"><uses-permission android:name=\"android.permission.READ_CONTACTS\"/><uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application/></manifest>"
+   }
+  },
+  {
+   "id": "h.meta.ok.consistent",
+   "topic": "metadata_accuracy",
+   "expect": "ok",
+   "files": {
+    "fastlane/metadata/android/en-US/full_description.txt": "Find friends nearby: the app reads your contacts to match them with people and shows them on a map using your location.",
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"a.b\"><uses-permission android:name=\"android.permission.READ_CONTACTS\"/><uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.INTERNET\"/><application/></manifest>"
+   }
+  },
+  {
+   "id": "h.meta.ok.plain",
+   "topic": "metadata_accuracy",
+   "expect": "ok",
+   "files": {
+    "fastlane/metadata/android/en-US/full_description.txt": "A simple daily quote widget with a new quote each morning.",
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"a.b\"><uses-permission android:name=\"android.permission.INTERNET\"/><application/></manifest>"
+   }
+  },
+  {
+   "id": "h.perm.concern.short",
+   "topic": "permission_purpose",
+   "expect": "concern",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>NSMicrophoneUsageDescription</key><string>Microphone</string><key>NSPhotoLibraryUsageDescription</key><string>Used to pick a profile picture from your photos.</string></dict></plist>",
+    "A.xcodeproj/project.pbxproj": "x"
+   }
+  },
+  {
+   "id": "h.perm.ok",
+   "topic": "permission_purpose",
+   "expect": "ok",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>NSCameraUsageDescription</key><string>Lets you take a photo of a plant so the app can identify it.</string><key>NSLocationWhenInUseUsageDescription</key><string>Used to show weather for where you are right now.</string><key>NSMicrophoneUsageDescription</key><string>Used to record voice notes that you attach to a garden entry.</string></dict></plist>",
+    "A.xcodeproj/project.pbxproj": "x"
+   }
+  },
+  {
+   "id": "h.perm.concern.empty",
+   "topic": "permission_purpose",
+   "expect": "concern",
+   "files": {
+    "App/Info.plist": "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleIdentifier</key><string>a.b</string><key>NSContactsUsageDescription</key><string>Used to find friends who already use the app.</string><key>NSLocationWhenInUseUsageDescription</key><string></string></dict></plist>",
+    "A.xcodeproj/project.pbxproj": "x"
+   }
+  },
+  {
+   "id": "h.ugc.concern",
+   "topic": "ugc_moderation",
+   "expect": "concern",
+   "files": {
+    "app/src/main/java/Reviews.kt": "class Reviews { fun publishReview(text: String) { api.postReview(placeId, text) }\n fun list() = api.reviews(placeId) }"
+   }
+  },
+  {
+   "id": "h.ugc.ok",
+   "topic": "ugc_moderation",
+   "expect": "ok",
+   "files": {
+    "app/src/main/java/Forum.kt": "class Forum { fun submitComment(text: String) { api.post(thread, ProfanityFilter.clean(text)) } }",
+    "app/src/main/java/Safety.kt": "class Safety { fun reportAbuse(id: String) { api.flag(id) }\n fun blockUser(id: String) { api.block(id) } }"
+   }
+  },
+  {
+   "id": "h.ugc.ok.split",
+   "topic": "ugc_moderation",
+   "expect": "ok",
+   "files": {
+    "src/chat/Send.swift": "func sendMessage(_ t: String) { client.createComment(room, text: moderation.screen(t)) }",
+    "src/chat/Menu.swift": "func reportContent(_ id: String) { api.report(id) }\nfunc blockUser(_ id: String) { api.block(id) }"
+   }
+  },
+  {
+   "id": "h.listing.a",
+   "topic": "listing_draft",
+   "expect": "valid_draft",
+   "files": {
+    "README.md": "Daily Quotes shows one quote every morning in a home screen widget, lets you save favourites offline and share a quote as an image.",
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"a.b\"><uses-permission android:name=\"android.permission.INTERNET\"/><application/></manifest>"
+   }
+  },
+  {
+   "id": "h.listing.b",
+   "topic": "listing_draft",
+   "expect": "valid_draft",
+   "files": {
+    "README.md": "Bike Log records rides with GPS, shows distance and speed per ride and stores the history on the phone. Export a ride as GPX.",
+    "app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"a.b\"><uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><application/></manifest>"
+   }
+  }
+ ]
+}
