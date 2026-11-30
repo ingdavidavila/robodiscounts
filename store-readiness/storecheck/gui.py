@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import checklist, fixes, llm, privacy
+from . import checklist, fixes, llm, privacy, prompt
 from .engine import scan
 
 GITHUB_RX = re.compile(
@@ -96,7 +96,7 @@ def run_scan(req: dict) -> dict:
             "frameworks": sorted(project.frameworks),
             "notes": project.notes,
             "passed": [{"rule_id": i, "title": t} for i, t in getattr(project, "passed", [])],
-            "findings": [asdict(f) for f in findings],
+            "findings": [{**asdict(f), "category": prompt.category(f.rule_id, f.severity)} for f in findings],
             "privacy": draft,
             "privacy_markdown": privacy.to_markdown(draft),
         }
@@ -105,6 +105,8 @@ def run_scan(req: dict) -> dict:
         out["checklist_markdown"] = checklist.to_markdown(out["checklist"])
         out["fix_patch"] = fixes.to_patch(ed)
         out["fix_skipped"] = skipped
+        out["claude_prompt"] = prompt.build_prompt([asdict(f) for f in findings], target, store,
+                                                   source="github" if source == "github" else "local")
         if req.get("explain"):
             cfg = llm.LLMConfig(req.get("llm_url") or llm.DEFAULT_URL, req.get("model") or llm.DEFAULT_MODEL)
             out["ai_findings"] = llm.render_fix_notes(llm.fix_notes(findings, cfg))
@@ -117,6 +119,21 @@ def run_scan(req: dict) -> dict:
     finally:
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+def make_prompt(req: dict) -> dict:
+    """Prompt for Claude Code from findings the page already holds (no rescan; nothing is read from disk)."""
+    fs = req.get("findings")
+    if not isinstance(fs, list) or len(fs) > 500:
+        raise UserError("No findings to build a prompt from.")
+    keep = ("rule_id", "severity", "title", "location", "detail", "fix", "source", "verified")
+    findings = [{k: f.get(k, "") for k in keep} for f in fs if isinstance(f, dict)
+                and isinstance(f.get("rule_id"), str) and f.get("severity") in prompt.SEVERITY_ORDER]
+    target = str(req.get("target") or ".")[:300]
+    src = "github" if req.get("source") == "github" else "local"
+    extra = str(req.get("extra") or "")[:2000]
+    return {"prompt": prompt.build_prompt(findings, target, req.get("store", "both"), extra, src),
+            "count": len(findings)}
 
 
 def make_handler(token: str, port: int):
@@ -149,7 +166,7 @@ def make_handler(token: str, port: int):
             self._send(200, PAGE.replace("__TOKEN__", token).encode(), "text/html; charset=utf-8")
 
         def do_POST(self):
-            if not self._host_ok() or self.path != "/api/scan" or \
+            if not self._host_ok() or self.path not in ("/api/scan", "/api/prompt") or \
                     not secrets.compare_digest(self.headers.get("X-Token", ""), token):
                 return self._send(403, b'{"error":"forbidden"}', "application/json")
             try:
@@ -157,7 +174,7 @@ def make_handler(token: str, port: int):
                 if n > MAX_BODY:
                     raise UserError("Request too large.")
                 req = json.loads(self.rfile.read(n) or b"{}")
-                result = run_scan(req)
+                result = make_prompt(req) if self.path == "/api/prompt" else run_scan(req)
                 self._send(200, json.dumps(result).encode(), "application/json")
             except UserError as e:
                 self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")

@@ -44,8 +44,8 @@ class Server(unittest.TestCase):
         cls.srv.shutdown()
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def post(self, body, token=None, host=None):
-        req = urllib.request.Request(self.base + "/api/scan", data=json.dumps(body).encode(),
+    def post(self, body, token=None, host=None, path="/api/scan"):
+        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
                                      headers={"X-Token": token or self.token,
                                               **({"Host": host} if host else {})})
         try:
@@ -100,3 +100,28 @@ class Server(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_scan_result_carries_categories_and_a_prompt(self):
+        code, j = self.post({"source": "local", "target": self.tmp})
+        self.assertEqual(code, 200)
+        cats = {f["rule_id"]: f["category"] for f in j["findings"]}
+        self.assertEqual(cats["play.debuggable"], "auto")
+        self.assertIn("play.debuggable", j["claude_prompt"])
+
+    def test_prompt_endpoint_builds_from_selected_findings_only(self):
+        _, j = self.post({"source": "local", "target": self.tmp})
+        one = [f for f in j["findings"] if f["rule_id"] == "play.debuggable"]
+        code, r = self.post({"findings": one, "target": self.tmp, "source": "local", "extra": "Be brief."},
+                            path="/api/prompt")
+        self.assertEqual(code, 200)
+        self.assertEqual(r["count"], 1)
+        self.assertIn("play.debuggable", r["prompt"])
+        self.assertIn("Be brief.", r["prompt"])
+
+    def test_prompt_endpoint_needs_the_token_and_good_input(self):
+        self.assertEqual(self.post({"findings": []}, token="nope", path="/api/prompt")[0], 403)
+        self.assertEqual(self.post({"findings": "x"}, path="/api/prompt")[0], 400)
+        code, r = self.post({"findings": [{"rule_id": 5}, "junk", {"rule_id": "a.b", "severity": "weird"}]}, path="/api/prompt")
+        self.assertEqual(code, 200)
+        self.assertEqual(r["count"], 0)                      # malformed entries are dropped, not trusted

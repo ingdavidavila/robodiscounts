@@ -40,6 +40,16 @@ code{padding:1px 5px;word-break:break-all}pre{padding:12px;overflow:auto;white-s
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 th{color:var(--muted);font-weight:600}.scroll{overflow-x:auto}
 a{color:var(--accent)}.hidden{display:none}
+.bar{position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.bar .row{gap:8px}.bar select{padding:6px 8px}.prog{color:var(--muted);font-size:13px}
+.finding.done{opacity:.6}.finding.sel{border-color:var(--accent)}
+.fhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fhead .grow{flex:1 1 auto}
+.cat{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--muted)}
+.cat.auto{color:var(--ok);border-color:var(--ok)}.cat.decide{color:var(--warn);border-color:var(--warn)}
+.new{background:var(--info-bg);color:var(--info);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.ok-note{color:var(--ok);font-size:13px}
+textarea.pre{width:100%;min-height:120px;font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}
+.fcheck{width:18px;height:18px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>
@@ -100,7 +110,7 @@ a{color:var(--accent)}.hidden{display:none}
 <script>
 (function(){
 "use strict";
-var TOKEN="__TOKEN__", source="github", last=null;
+var TOKEN="__TOKEN__", source="github", last=null, work={}, curKeys={}, prevKeys=[], rechecking=false, fixSkipped=[], selected={}, newKeys={};
 function $(id){return document.getElementById(id)}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 var hints={github:"Public repos work directly. Private repos need git credentials set up on this machine. Large repos can take a minute.",
@@ -111,6 +121,108 @@ function setSource(s){source=s;
   $("target").placeholder=ph[s];$("srchint").textContent=hints[s]}
 $("src-github").onclick=function(){setSource("github")};$("src-local").onclick=function(){setSource("local")};
 setSource("github");
+
+
+// ---- work list: status per finding, filters, selection, prompt for Claude Code
+var STATUS=[["open","Open"],["working","Working"],["done","Done"],["wontfix","Won't fix"]];
+var CAT={auto:["auto-fix","storecheck can write the patch (--fix-plan)"],edit:["edit","a clear change you or Claude Code can make"],
+         decide:["ask me","needs a fact only the owner knows"],note:["note","a policy area applies; decide whether the app meets it"]};
+function fkey(f){return f.rule_id+"|"+f.location}
+function storeKey(){return "storecheck:"+source+":"+$("target").value.trim()}
+function loadWork(){try{work=JSON.parse(localStorage.getItem(storeKey())||"{}")||{}}catch(e){work={}}}
+function saveWork(){try{localStorage.setItem(storeKey(),JSON.stringify(work))}catch(e){}}
+function statusOf(f){return (work[fkey(f)]&&work[fkey(f)].s)||"open"}
+function setStatus(f,s){work[fkey(f)]={s:s};saveWork()}
+function markFixed(prev){prev.forEach(function(k){if(!curKeys[k]&&(!work[k]||(work[k].s!=="done"&&work[k].s!=="wontfix"))){work[k]={s:"done",fixed:true}}});
+  Object.keys(curKeys).forEach(function(k){if(work[k]&&work[k].s==="done"){work[k]={s:"open",still:true}}});
+  Object.keys(curKeys).forEach(function(k){if(prev.length&&prev.indexOf(k)<0)newKeys[k]=1});saveWork()}
+function shown(){
+  var sev=$("f-sev")?$("f-sev").value:"all",st=$("f-st")?$("f-st").value:"active";
+  return last.findings.filter(function(f){
+    if(sev!=="all"&&f.severity!==sev)return false;
+    var s=statusOf(f);
+    if(st==="active")return s==="open"||s==="working";
+    return st==="all"||s===st})}
+function openOnes(){return last.findings.filter(function(f){var s=statusOf(f);return s==="open"||s==="working"})}
+function chosen(){var sel=last.findings.filter(function(f){return selected[fkey(f)]});return sel.length?sel:openOnes()}
+var promptTimer=null,promptText="";
+function refreshPrompt(){clearTimeout(promptTimer);promptTimer=setTimeout(function(){
+  if(!last)return;var list=chosen();
+  fetch("/api/prompt",{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},
+    body:JSON.stringify({findings:list,target:$("target").value,source:source,store:$("store").value,extra:($("extra")||{}).value||""})})
+  .then(function(r){return r.json()}).then(function(j){promptText=j.prompt||"";var t=$("promptpre");if(t)t.value=promptText;
+    var c=$("copycount");if(c)c.textContent=list.length+" finding"+(list.length===1?"":"s")})
+  .catch(function(){})},200)}
+function copyText(text,btn){
+  function done(){var o=btn.textContent;btn.textContent="Copied";setTimeout(function(){btn.textContent=o},1400)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()})}
+  else{fallbackCopy(text);done()}}
+function fallbackCopy(text){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t)}
+function promptFor(list,cb){
+  fetch("/api/prompt",{method:"POST",headers:{"Content-Type":"application/json","X-Token":TOKEN},
+    body:JSON.stringify({findings:list,target:$("target").value,source:source,store:$("store").value,extra:($("extra")||{}).value||""})})
+  .then(function(r){return r.json()}).then(function(j){cb(j.prompt||"")})}
+
+function renderFindings(){
+  if(!last)return;
+  var p=$("p-find");var keepSev=$("f-sev")?$("f-sev").value:"all",keepSt=$("f-st")?$("f-st").value:"active";
+  p.textContent="";
+  var all=last.findings;
+  if(!all.length){p.appendChild(el("p","k","No findings."));
+    if(last.passed&&last.passed.length)appendPassed(p);return}
+  var counts={open:0,working:0,done:0,wontfix:0};all.forEach(function(f){counts[statusOf(f)]++});
+  var bar=el("div","bar"),r1=el("div","row");
+  var sev=el("select");sev.id="f-sev";[["all","All severities"],["blocker","Blockers"],["likely","Likely issues"],["advisory","Advisory"]].forEach(function(o){var x=el("option","",o[1]);x.value=o[0];sev.appendChild(x)});sev.value=keepSev;
+  var st=el("select");st.id="f-st";[["active","Open and working"],["all","All"],["open","Open"],["working","Working"],["done","Done"],["wontfix","Won't fix"]].forEach(function(o){var x=el("option","",o[1]);x.value=o[0];st.appendChild(x)});st.value=keepSt;
+  sev.onchange=st.onchange=renderFindings;
+  r1.appendChild(sev);r1.appendChild(st);
+  var prog=el("span","prog grow",counts.open+" open · "+counts.working+" working · "+counts.done+" done · "+counts.wontfix+" won't fix");r1.appendChild(prog);
+  var rc=el("button","ghost","Re-check");rc.title="Scan again and mark findings that are gone as done";
+  rc.onclick=function(){rechecking=true;go()};r1.appendChild(rc);
+  bar.appendChild(r1);
+  var r2=el("div","row");r2.style.marginTop="8px";
+  var cp=el("button","primary");cp.appendChild(document.createTextNode("Copy prompt for Claude Code "));var cc=el("span","");cc.id="copycount";cp.appendChild(cc);
+  cp.onclick=function(){if(promptText)copyText(promptText,cp)};
+  var dl=el("button","ghost","Download prompt (.md)");dl.onclick=function(){if(promptText)download("claude-code-prompt.md",promptText,"text/markdown")};
+  var sa=el("button","ghost","Select all shown");sa.onclick=function(){shown().forEach(function(f){selected[fkey(f)]=true});renderFindings()};
+  var sn=el("button","ghost","Clear selection");sn.onclick=function(){selected={};renderFindings()};
+  r2.appendChild(cp);r2.appendChild(dl);r2.appendChild(sa);r2.appendChild(sn);bar.appendChild(r2);
+  bar.appendChild(el("p","hint","Paste the prompt into Claude Code with the project folder open. It covers the findings you ticked, or every open one if none are ticked. "+
+    (source==="github"?"For a GitHub repo: clone it, let Claude Code work, push, then press Re-check.":"After Claude Code finishes, press Re-check to see what is fixed.")));
+  var det=el("details"),sm=el("summary","","Preview and add instructions");det.appendChild(sm);
+  var ex=el("input");ex.type="text";ex.id="extra";ex.placeholder="Extra instructions for Claude Code (optional)";ex.style.width="100%";ex.style.marginTop="8px";ex.oninput=refreshPrompt;det.appendChild(ex);
+  var ta=el("textarea","pre");ta.id="promptpre";ta.readOnly=true;ta.value=promptText;ta.style.marginTop="8px";det.appendChild(ta);bar.appendChild(det);
+  p.appendChild(bar);
+  var list=shown();
+  if(!list.length)p.appendChild(el("p","k","Nothing matches this filter."));
+  list.forEach(function(f){
+    var k=fkey(f),s=statusOf(f),b=el("div","finding"+(s==="done"||s==="wontfix"?" done":"")+(selected[k]?" sel":"")),l=LABEL[f.severity];
+    var h=el("div","fhead");
+    var cb=el("input","fcheck");cb.type="checkbox";cb.checked=!!selected[k];cb.setAttribute("aria-label","Select finding");
+    cb.onchange=function(){if(cb.checked)selected[k]=true;else delete selected[k];b.classList.toggle("sel",cb.checked);refreshPrompt()};h.appendChild(cb);
+    h.appendChild(el("span","pill "+l[0],l[1]));
+    var c=CAT[f.category]||CAT.edit;var ct=el("span","cat "+f.category,c[0]);ct.title=c[1];h.appendChild(ct);
+    if(newKeys[k])h.appendChild(el("span","new","new"));
+    if(work[k]&&work[k].fixed)h.appendChild(el("span","ok-note","gone after re-check"));
+    if(work[k]&&work[k].still)h.appendChild(el("span","new","still there after re-check"));
+    h.appendChild(el("span","grow"));
+    var sel=el("select");sel.setAttribute("aria-label","Status");STATUS.forEach(function(o){var x=el("option","",o[1]);x.value=o[0];sel.appendChild(x)});sel.value=s;
+    sel.onchange=function(){setStatus(f,sel.value);renderFindings()};h.appendChild(sel);
+    var one=el("button","ghost","Copy prompt");one.onclick=function(){promptFor([f],function(t){copyText(t,one)})};h.appendChild(one);
+    b.appendChild(h);
+    b.appendChild(el("h3","",f.title));
+    var w=el("p");w.appendChild(el("span","k","Where: "));w.appendChild(el("code","",f.location));b.appendChild(w);
+    var t=el("p");t.appendChild(el("span","k","What: "));t.appendChild(document.createTextNode(f.detail));b.appendChild(t);
+    var x=el("p");x.appendChild(el("span","k","Fix: "));x.appendChild(document.createTextNode(f.fix));b.appendChild(x);
+    var sp=el("p","k");sp.appendChild(document.createTextNode(f.rule_id+" · "+(f.verified?"rule verified "+f.verified:"rule NOT yet verified")+" · "));
+    if(/^https:\/\//.test(f.source)){var a=el("a","","source");a.href=f.source;a.target="_blank";a.rel="noopener noreferrer";sp.appendChild(a)}
+    b.appendChild(sp);p.appendChild(b)});
+  if(last.passed&&last.passed.length)appendPassed(p);
+  if(fixSkipped.length){p.appendChild(el("p","k","Not fixed automatically: "+fixSkipped.slice(0,8).join("; ")))}
+  refreshPrompt();
+}
+function appendPassed(p){var d=el("details"),sm=el("summary","","Rules that did not trigger ("+last.passed.length+")");d.appendChild(sm);
+  d.appendChild(el("p","k",last.passed.map(function(x){return x.title}).join("; ")+". Some of these are policy notes that only appear when the area applies."));p.appendChild(d)}
 
 function tab(name){["find","priv","check","ai"].forEach(function(n){
   $("t-"+n).setAttribute("aria-selected",n===name);$("p-"+n).classList.toggle("hidden",n!==name)})}
@@ -127,19 +239,10 @@ function render(d){
   v.appendChild(el("span","pill warn",c.likely+" likely"));v.appendChild(el("span","pill info",c.advisory+" advisory"));
   $("meta").textContent="Platforms: "+(d.platforms.join(", ")||"none detected")+" · Frameworks: "+(d.frameworks.join(", ")||"unknown")+
     (ok?" · No blockers is not a guarantee of approval.":"")+(d.notes.length?" · "+d.notes.join(" "):"");
-  var p=$("p-find");p.textContent="";
-  if(!d.findings.length)p.appendChild(el("p","k","No findings."));
-  d.findings.forEach(function(f){
-    var b=el("div","finding"),l=LABEL[f.severity];
-    b.appendChild(el("span","pill "+l[0],l[1]));
-    b.appendChild(el("h3","",f.title));
-    var w=el("p");w.appendChild(el("span","k","Where: "));w.appendChild(el("code","",f.location));b.appendChild(w);
-    var t=el("p");t.appendChild(el("span","k","What: "));t.appendChild(document.createTextNode(f.detail));b.appendChild(t);
-    var x=el("p");x.appendChild(el("span","k","Fix: "));x.appendChild(document.createTextNode(f.fix));b.appendChild(x);
-    var s=el("p","k");s.appendChild(document.createTextNode(f.rule_id+" · "+(f.verified?"rule verified "+f.verified:"rule NOT yet verified")+" · "));
-    if(/^https:\/\//.test(f.source)){var a=el("a","","source");a.href=f.source;a.target="_blank";a.rel="noopener noreferrer";s.appendChild(a)}
-    b.appendChild(s);p.appendChild(b)});
-  if(d.passed&&d.passed.length){var ps=el("p","k","Checked, no problems: "+d.passed.map(function(x){return x.title}).join("; "));p.appendChild(ps)}
+  prevKeys=Object.keys(curKeys);curKeys={};
+  d.findings.forEach(function(f){curKeys[fkey(f)]=1});
+  if(rechecking){markFixed(prevKeys);rechecking=false}
+  renderFindings();
   renderPrivacy(d.privacy);renderChecklist(d.checklist);
   var hasAi=d.ai_findings!==undefined;$("t-ai").classList.toggle("hidden",!hasAi);
   if(hasAi){var a=$("p-ai");a.textContent="";a.appendChild(el("p","k","Advisory only, written by a local model. It can be wrong."));
@@ -148,7 +251,7 @@ function render(d){
     a.appendChild(el("h3","","Judgment questions (advisory; quotes are checked against the evidence)"));a.appendChild(el("pre","",d.ai_assessments||""));
     a.appendChild(el("h3","","Draft store listing"));a.appendChild(el("pre","",d.ai_listing||""))}
   $("dl-patch").disabled=!d.fix_patch;$("dl-patch").title=d.fix_patch?"Review, then apply with git apply":"No safe automatic fixes for these findings";
-  if(d.fix_skipped&&d.fix_skipped.length){p.appendChild(el("p","k","Not fixed automatically: "+d.fix_skipped.slice(0,8).join("; ")))}
+  fixSkipped=d.fix_skipped||[];renderFindings();
   tab("find");$("result").classList.remove("hidden");
 }
 
@@ -197,7 +300,7 @@ function go(){
     body:JSON.stringify({source:source,target:$("target").value,store:$("store").value,
       explain:$("explain").checked,llm_url:$("llm").value,model:$("model").value})})
   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-  .then(function(x){if(!x.ok)throw new Error(x.j.error||"Request failed");last=x.j;render(x.j)})
+  .then(function(x){if(!x.ok)throw new Error(x.j.error||"Request failed");loadWork();last=x.j;render(x.j)})
   .catch(function(e){showError(e.message)})
   .then(function(){b.disabled=false;b.textContent="Check"});
 }

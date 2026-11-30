@@ -22,6 +22,11 @@ def main(argv=None) -> int:
     ap.add_argument("--fix-plan", metavar="FILE",
                     help="write a unified diff of safe fixes to FILE ('-' for stdout); never edits your files")
     ap.add_argument("--explain", action="store_true", help="add advisory notes from a local LLM")
+    ap.add_argument("--claude-prompt", metavar="FILE", nargs="?", const="-",
+                    help="write a prompt for Claude Code (or another coding agent) that explains the findings and "
+                         "how to fix them ('-' or no value: print it); it never changes your files")
+    ap.add_argument("--min-severity", choices=["blocker", "likely", "advisory"], default="advisory",
+                    help="with --claude-prompt: leave out findings below this severity")
     ap.add_argument("--assess", nargs="*", metavar="TOPIC",
                     help="ask a local LLM the judgment questions a static rule cannot decide "
                          f"({', '.join(t['id'] for t in llm.TOPICS if t['kind'] == 'judgment')}; none named = all)")
@@ -34,6 +39,19 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     cfg = llm.LLMConfig(a.llm_url, a.model, allow_remote=a.allow_remote_llm)
     project, findings = scan(a.path, a.store, a.rules_dir)
+    if a.claude_prompt:
+        from dataclasses import asdict
+        from . import prompt as _prompt
+        order = _prompt.SEVERITY_ORDER
+        chosen = [asdict(f) for f in findings if order[f.severity] <= order[a.min_severity]]
+        text = _prompt.build_prompt(chosen, str(Path(a.path).resolve()), a.store)
+        if a.claude_prompt == "-":
+            print(text)
+        else:
+            Path(a.claude_prompt).write_text(text, encoding="utf-8")
+            print(f"Wrote {a.claude_prompt}: {len(chosen)} finding(s). Paste it into Claude Code, or run: "
+                  f"claude \"$(cat {a.claude_prompt})\"")
+        return 1 if any(f.severity == "blocker" for f in findings) else 0
     if a.checklist:
         print(checklist.to_markdown(checklist.build_checklist(project)))
         return 0

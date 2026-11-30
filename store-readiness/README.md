@@ -17,6 +17,25 @@ python -m storecheck path --explain             # advisory notes from a local LL
 ```
 Exit code is 1 when any blocker is found (usable in CI).
 
+## Working with Claude Code
+storecheck can hand the findings to Claude Code (or any coding agent) as a ready-to-paste prompt.
+```bash
+python -m storecheck path/to/app --claude-prompt fixes-prompt.md      # or '-' to print; --min-severity likely
+claude "$(cat fixes-prompt.md)"                                       # run Claude Code in the project folder
+python -m storecheck path/to/app                                      # then check what is left
+```
+The prompt lists each finding with where it is, what the store says, its source, and a tag: `auto-fix` (storecheck can
+write the patch: `--fix-plan`), `edit` (a clear change), `ask me` (needs a fact only the owner has, such as a privacy
+policy URL or wording; the agent must ask first) or `note` (a policy area applies; say whether the app meets it). It
+tells the agent not to invent owner facts, to keep changes minimal, not to commit, to verify by running storecheck
+again, and to report what was fixed and what was not. Text copied from your project is shown inside inline code and
+marked as data, so instructions hidden in file names or code do not reach the agent as instructions.
+
+In the web page each finding has a status (Open, Working, Done, Won't fix, remembered in your browser per project), a
+checkbox, a **Copy prompt** button, and the toolbar has **Copy prompt for Claude Code** for the ticked findings (or every
+open one), a preview you can add instructions to, and **Re-check**, which scans again, marks findings that are gone as
+done, reopens ones that are still there, and flags new ones.
+
 ## GUI
 ```bash
 python -m storecheck.gui            # opens a browser page; --port N, --no-browser
