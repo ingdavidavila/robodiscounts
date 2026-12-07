@@ -100,4 +100,4 @@ Last run: **92.0%, all nine gates pass.**
 1. Independent audit of the D1 atoms (method in `framework/ATOM_AUDIT.md`).
 2. Run the held-out AI evaluation on your own model: `python -m storecheck.measure --llm-url http://localhost:11434/v1 --llm-model qwen2.5-coder:14b --no-history`.
 3. Try it on a real app of yours on macOS or Windows.
-4. Merge the branch (a draft pull request description is in `framework/PR_DRAFT.md`) and decide whether to tag a release.
+4. Merge the branch (pull request #5 against the default branch `claude/laughing-keller-bpj6wk`) and decide whether to tag a release.
