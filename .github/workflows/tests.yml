@@ -23,4 +23,6 @@ jobs:
       - run: pip install -r requirements.txt
 
       # The unit tests use sample HTML/JSON and mocks, so no browser or network is needed.
-      - run: python -m pytest -q
+      # Only this app's tests: store-readiness/ is a separate package with its own workflow (storecheck.yml),
+      # and a bare `pytest` from the repo root would also collect its tests, which need that package installed.
+      - run: python -m pytest -q tests
