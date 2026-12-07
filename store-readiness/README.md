@@ -46,7 +46,7 @@ Paste a **GitHub link** (`https://github.com/owner/repo`, optionally `/tree/bran
 - No blockers is not a guarantee of approval.
 
 ## What it checks
-78 rules (23 Google Play, 49 Apple, 6 both), each with its source and the date it was checked; rules marked "partly"
+91 rules (32 Google Play, 53 Apple, 6 both), each with its source and the date it was checked; rules marked "partly"
 say what could not be confirmed. Areas: targetSdk, AAB, 16 KB page sizes, `android:exported`, foreground-service types,
 debug signing, restricted permissions; Apple privacy manifest and required-reason APIs, third-party SDK manifests,
 deployment target, Xcode version in CI, usage strings, ATS, export compliance, icon and launch screen, push and
@@ -62,10 +62,10 @@ python -m storecheck path --privacy-draft           # also prints age and conten
 python -m storecheck app.aab                        # APK and AAB manifests are decoded (build/outputs is scanned too)
 python -m storecheck path --checklist               # what storecheck cannot decide or does not check yet
 ```
-`--fix-plan` writes patches for 15 rules: remove `android:debuggable`, raise `targetSdk`, add `android:exported`,
+`--fix-plan` writes patches for 17 rules: remove `android:debuggable`, raise `targetSdk`, add `android:exported`,
 raise the iOS deployment target, add `TODO` usage strings (you must replace them), add a default launch screen and
 version keys, set `ITSAppUsesNonExemptEncryption` (only if no encryption code is found), turn off arbitrary ATS loads and
-cleartext traffic (only if no plain `http://` URL is found), remove a location permission that only an ad SDK needed, replace private Settings links with the documented API, add an Apple Pay merchant entitlement with a placeholder ID, tighten a network security config that allows cleartext everywhere, and add `aps-environment` to an existing entitlements file.
+cleartext traffic (only if no plain `http://` URL is found), remove a location permission that only an ad SDK needed, replace private Settings links with the documented API, add an Apple Pay merchant entitlement with a placeholder ID, tighten a network security config that allows cleartext everywhere, and add `aps-environment` to an existing entitlements file, add a missing foreground-service permission, and switch off `debuggable` in a Gradle release build type.
 Everything else is listed as "not fixed automatically". Patches are tested with `git apply` and checked on real apps.
 
 ## Supported project styles

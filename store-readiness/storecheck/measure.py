@@ -24,7 +24,7 @@ from .engine import load_rules, scan
 
 ROOT = Path(__file__).resolve().parent.parent
 FW = ROOT / "framework"
-TODAY = dt.date(2026, 11, 25)
+TODAY = dt.date.today()          # was a fixed date, which would have hidden stale rules (found in the handover review)
 
 # weights (sum 100) and pass gates are defined in framework/FRAMEWORK.md; change both together, with a log entry
 # 2026-11-27: D9 (AI assistance) added at the owner's request; D1 and D2 gave up 5 points each to make room.
