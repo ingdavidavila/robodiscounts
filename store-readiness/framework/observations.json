@@ -1,0 +1,347 @@
+{
+ "os_observed": [
+  "linux",
+  "macos",
+  "windows"
+ ],
+ "note": "Operating systems on which the full test suite has been seen passing. Update only from a real run.",
+ "os_evidence": "GitHub Actions run 12 on c8e71c6 (https://github.com/ingdavidavila/robodiscounts/actions/runs/45955115075): full test suite and synthetic scorecard passed on ubuntu, macos and windows, Python 3.10 and 3.13. Windows had failed on runs 8-11 (path separator, test encodings); fixed in c8e71c6.",
+ "llm_tuned": {
+  "model": "qwen2.5-3b-instruct-q4_k_m",
+  "date": "2026-11-28",
+  "correct": 9,
+  "total": 10,
+  "cases": [
+   {
+    "id": "min.concern",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "min.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "meta.concern",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "meta.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "perm.concern",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "perm.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "ugc.concern",
+    "expect": "concern",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "ugc.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "listing.a",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "listing.b",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   }
+  ],
+  "file": "qwen2.5-3b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-3B-Instruct-GGUF, sha256 626b4a66...c62d)",
+  "quantization": "Q4_K_M",
+  "server": "llama-cpp-python 0.3.38, CPU, 4 threads, n_ctx 8192, temperature 0",
+  "date_note": "measure.py records its TODAY constant (2026-11-25); the run was on 2026-11-28 and the field was corrected by hand.",
+  "other_models": [
+   {
+    "model": "qwen2.5-1.5b-instruct-q4_k_m",
+    "date": "2026-11-28",
+    "correct": 5,
+    "total": 10,
+    "cases": [
+     {
+      "id": "min.concern",
+      "expect": "concern",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "min.ok",
+      "expect": "ok",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "meta.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "meta.ok",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "perm.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "perm.ok",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "ugc.concern",
+      "expect": "concern",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "ugc.ok",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "listing.a",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "listing.b",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     }
+    ],
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-1.5B-Instruct-GGUF, sha256 6a1a2eb6...a407)",
+    "quantization": "Q4_K_M"
+   }
+  ],
+  "note": "Measured on the tuning set llm_eval.json after prompts were tuned on those same cases; an upper bound, not scored by D9."
+ },
+ "llm_live": {
+  "model": "qwen2.5-3b-instruct-q4_k_m",
+  "date": "2026-11-29",
+  "eval_file": "benchmark/llm_eval_heldout.json",
+  "correct": 8,
+  "total": 14,
+  "cases": [
+   {
+    "id": "h.min.concern",
+    "expect": "concern",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.min.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.min.ok.helpweb",
+    "expect": "ok",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.meta.concern",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.meta.ok.consistent",
+    "expect": "ok",
+    "got": "concern",
+    "ok": false
+   },
+   {
+    "id": "h.meta.ok.plain",
+    "expect": "ok",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.perm.concern.short",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.perm.ok",
+    "expect": "ok",
+    "got": "concern",
+    "ok": false
+   },
+   {
+    "id": "h.perm.concern.empty",
+    "expect": "concern",
+    "got": "concern",
+    "ok": true
+   },
+   {
+    "id": "h.ugc.concern",
+    "expect": "concern",
+    "got": "unclear",
+    "ok": false
+   },
+   {
+    "id": "h.ugc.ok",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.ugc.ok.split",
+    "expect": "ok",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.listing.a",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   },
+   {
+    "id": "h.listing.b",
+    "expect": "valid_draft",
+    "got": "ok",
+    "ok": true
+   }
+  ],
+  "file": "qwen2.5-3b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-3B-Instruct-GGUF, sha256 626b4a66...c62d)",
+  "quantization": "Q4_K_M",
+  "server": "llama-cpp-python 0.3.38, CPU, 4 threads, n_ctx 8192, temperature 0",
+  "other_models": [
+   {
+    "model": "qwen2.5-1.5b-instruct-q4_k_m",
+    "date": "2026-11-29",
+    "eval_file": "benchmark/llm_eval_heldout.json",
+    "correct": 7,
+    "total": 14,
+    "cases": [
+     {
+      "id": "h.min.concern",
+      "expect": "concern",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.min.ok",
+      "expect": "ok",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "h.min.ok.helpweb",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.meta.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.meta.ok.consistent",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.meta.ok.plain",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.perm.concern.short",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.perm.ok",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.perm.concern.empty",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.ugc.concern",
+      "expect": "concern",
+      "got": "concern",
+      "ok": true
+     },
+     {
+      "id": "h.ugc.ok",
+      "expect": "ok",
+      "got": "unclear",
+      "ok": false
+     },
+     {
+      "id": "h.ugc.ok.split",
+      "expect": "ok",
+      "got": "concern",
+      "ok": false
+     },
+     {
+      "id": "h.listing.a",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     },
+     {
+      "id": "h.listing.b",
+      "expect": "valid_draft",
+      "got": "ok",
+      "ok": true
+     }
+    ],
+    "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf (Qwen/Qwen2.5-1.5B-Instruct-GGUF, sha256 6a1a2eb6...a407)",
+    "quantization": "Q4_K_M"
+   }
+  ]
+ }
+}

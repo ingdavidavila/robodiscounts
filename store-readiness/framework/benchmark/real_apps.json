@@ -1,0 +1,1650 @@
+{
+ "version": 1,
+ "target_stacks": [
+  "android-native",
+  "ios-native",
+  "ios-swiftui",
+  "kotlin-multiplatform",
+  "flutter",
+  "react-native-bare",
+  "expo",
+  "capacitor",
+  "cordova",
+  "unity",
+  "dotnet-maui",
+  "godot",
+  "nativescript"
+ ],
+ "apps": [
+  {
+   "name": "nowinandroid",
+   "repo": "android/nowinandroid",
+   "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
+   "stack": "android-native",
+   "labels": [
+    {
+     "rule": "play.release_debug_signing",
+     "loc": "app/build.gradle.kts",
+     "verdict": "tp",
+     "note": "the file's own comment says release uses the debug key"
+    },
+    {
+     "rule": "play.release_debug_signing",
+     "loc": "app-nia-catalog/",
+     "verdict": "unverified",
+     "note": "same pattern, file not read"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.release_debug_signing",
+     "loc": "app/build.gradle.kts"
+    }
+   ],
+   "must_not": []
+  },
+  {
+   "name": "NewPipe",
+   "repo": "TeamNewPipe/NewPipe",
+   "commit": "2f295de28266e214f6011dbb27eacf90a0ed943d",
+   "stack": "android-native",
+   "labels": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "app/build.gradle.kts",
+     "verdict": "tp",
+     "note": "NEWPIPE_VERSION_SDK_TARGET = 35 in buildSrc"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy in the repo"
+    },
+    {
+     "rule": "listing.play_screenshots",
+     "loc": "phoneScreenshots",
+     "verdict": "tp",
+     "note": "9 screenshots, Play allows 2 to 8"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "iosApp/",
+     "verdict": "tp",
+     "note": "plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "play.webview_js_interface",
+     "loc": "PoTokenWeb",
+     "verdict": "tp",
+     "note": "PoTokenWebView calls addJavascriptInterface; whether the loaded content is trusted is for the developer to confirm"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "fastlane/metadata/android/en-US/images/icon.png",
+     "verdict": "tp",
+     "note": "icon.png is 192x192; Play requires 512x512 (read with png_format and checked against the page)"
+    },
+    {
+     "rule": "listing.play_required_text",
+     "loc": "fastlane/metadata/android/en-US",
+     "verdict": "tp",
+     "note": "no title.txt in the default-language folder (F-Droid layout); Play requires a title"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "app/build.gradle.kts"
+    },
+    {
+     "rule": "listing.play_screenshots",
+     "loc": "phoneScreenshots"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "both.ugc_moderation",
+     "loc": "",
+     "why": "a GitHub Actions script calls createComment"
+    }
+   ]
+  },
+  {
+   "name": "Tusky",
+   "repo": "tuskyapp/Tusky",
+   "commit": "43ae0bb4556392393a3d759ce42a93f3a003e83a",
+   "stack": "android-native",
+   "labels": [
+    {
+     "rule": "listing.play_feature_alpha",
+     "loc": "featureGraphic.png",
+     "verdict": "tp",
+     "note": "RGBA PNG; Play requires no alpha (page text)"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "tp",
+     "note": "192x192; Play requires 512x512"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "both.payments_iap",
+     "loc": "",
+     "why": "'stripe' appears only in drawable art"
+    }
+   ]
+  },
+  {
+   "name": "wikipedia-ios",
+   "repo": "wikimedia/wikipedia-ios",
+   "commit": "4969cba667833b399bc87ce8fb6ee4009ddc0b35",
+   "stack": "ios-native",
+   "labels": [
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "SharedContainerCache",
+     "verdict": "tp",
+     "note": "uses contentModificationDateKey; the only manifest declares DiskSpace and UserDefaults"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "Package.resolved",
+     "verdict": "tp",
+     "note": "RxSwift and SDWebImage are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "Wikipedia Stickers/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Wikipedia/Code/AppDelegate.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "SharedContainerCache"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.usage_strings",
+     "loc": "MockCLLocationManager",
+     "why": "signal only in a unit-test mock"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "WMF Framework",
+     "why": "a framework plist is not an app"
+    },
+    {
+     "rule": "apple.ats",
+     "loc": "Local-Info.plist",
+     "why": "local development build variant"
+    }
+   ]
+  },
+  {
+   "name": "mattermost-mobile",
+   "repo": "mattermost/mattermost-mobile",
+   "commit": "786e12289930b28324987401f71c61c6bf2cc4c2",
+   "stack": "react-native-bare",
+   "labels": [
+    {
+     "rule": "apple.ats",
+     "loc": "ios/Mattermost/Info.plist",
+     "verdict": "tp",
+     "note": "NSAllowsArbitraryLoads is true"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "usesCleartextTraffic is true"
+    },
+    {
+     "rule": "play.fgs_type",
+     "loc": "AndroidManifest.xml",
+     "verdict": "unverified",
+     "note": "the listed service may not be a foreground service"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "Podfile.lock",
+     "verdict": "tp",
+     "note": "Alamofire, SDWebImage, Starscream, SwiftyJSON are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "ios/NotificationService/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "libraries/@mattermost/rnutils/ios/Managers/NotificationManager.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "ios/NotificationService/NotificationService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    },
+    {
+     "rule": "play.cleartext_config",
+     "loc": "android/app/src/main/res/xml/network_security_config.xml",
+     "verdict": "tp",
+     "note": "base-config cleartextTrafficPermitted=true, referenced by the main manifest"
+    },
+    {
+     "rule": "listing.play_feature_missing",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "icon.png and tvBanner.png in the Play images folder, no featureGraphic.png"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.ats",
+     "loc": "ios/Mattermost/Info.plist"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "AndroidManifest.xml"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "play.account_deletion",
+     "loc": "",
+     "why": "'signup' appears only in a reserved-words list"
+    }
+   ]
+  },
+  {
+   "name": "localsend",
+   "repo": "localsend/localsend",
+   "commit": "44f48f18a5503c43873570ff489d27ff1983e198",
+   "stack": "flutter",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "play.sensitive_permissions",
+     "loc": "AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "QUERY_ALL_PACKAGES"
+    },
+    {
+     "rule": "play.sensitive_permissions",
+     "loc": "AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "REQUEST_INSTALL_PACKAGES"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "usesCleartextTraffic is true"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "pubspec.lock",
+     "verdict": "tp",
+     "note": "several Flutter plugins and pods on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "app/ios/ShareExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "unverified",
+     "note": "indexed palette PNG with transparency (colour type 3), not literally 32-bit RGBA; whether Play rejects it is not stated"
+    },
+    {
+     "rule": "listing.play_required_text",
+     "loc": "fastlane/metadata/android/en-US",
+     "verdict": "tp",
+     "note": "no title.txt"
+    },
+    {
+     "rule": "listing.play_feature_missing",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no featureGraphic.png"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.sensitive_permissions",
+     "loc": "AndroidManifest.xml"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "AndroidManifest.xml"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.usage_strings",
+     "loc": "pubspec.lock",
+     "why": "image_picker appears only in a lockfile"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "linux/",
+     "why": "a Linux .cc file is not iOS code"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "macos/",
+     "why": "macOS code is outside Apple's documented platforms for this requirement"
+    },
+    {
+     "rule": "apple.remote_desktop",
+     "loc": "",
+     "why": "'noVNC' matched inside base64 certificate text"
+    }
+   ]
+  },
+  {
+   "name": "ionic-conference-app",
+   "repo": "ionic-team/ionic-conference-app",
+   "commit": "55eaea28f21726d6ecad48179a966523d112246a",
+   "stack": "capacitor",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ios/App/App/Info.plist",
+     "verdict": "tp",
+     "note": "key missing"
+    },
+    {
+     "rule": "apple.account_deletion",
+     "loc": "user.service.ts",
+     "verdict": "unverified",
+     "note": "sign-up code exists; deletion absence not confirmed"
+    },
+    {
+     "rule": "play.account_deletion",
+     "loc": "user.service.ts",
+     "verdict": "unverified",
+     "note": "sign-up code exists; deletion absence not confirmed"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Capacitor is on Apple's list"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "gallery",
+   "repo": "flutter/gallery",
+   "commit": "d12640d4b08ee6e706fd8c64a83fba0620c9aa8d",
+   "stack": "flutter",
+   "labels": [
+    {
+     "rule": "apple.deployment_target",
+     "loc": "project.pbxproj",
+     "verdict": "tp",
+     "note": "Runner targets 11.0 and 12.0"
+    },
+    {
+     "rule": "apple.deployment_target",
+     "loc": "project.pbxproj",
+     "verdict": "tp",
+     "note": "Runner targets 11.0 and 12.0"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ios/Runner/Info.plist",
+     "verdict": "tp",
+     "note": "key missing"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "macos/Runner/Info.plist",
+     "verdict": "tp",
+     "note": "key missing"
+    },
+    {
+     "rule": "both.privacy_policy",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "Crashlytics is present; policy absence not fully confirmed"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "flutter.targetSdkVersion is inherited"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "pubspec.lock",
+     "verdict": "tp",
+     "note": "Flutter and plugins on Apple's list"
+    },
+    {
+     "rule": "listing.play_feature_alpha",
+     "loc": "featureGraphic.png",
+     "verdict": "tp",
+     "note": "RGBA PNG; Play requires no alpha"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.deployment_target",
+     "loc": "project.pbxproj"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.deployment_target",
+     "loc": "Podfile",
+     "why": "the Podfile platform line is commented out"
+    },
+    {
+     "rule": "both.payments_iap",
+     "loc": "",
+     "why": "'stripe' appears only in product names"
+    }
+   ]
+  },
+  {
+   "name": "IceCubesApp",
+   "repo": "Dimillian/IceCubesApp",
+   "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+   "stack": "ios-swiftui",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "TimelineCache",
+     "verdict": "tp",
+     "note": "uses UserDefaults and the repo has no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "IceCubesShareExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Packages/Env/Sources/Env/PushNotificationsService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "IceCubesNotifications/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "TimelineCache"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.launch_screen",
+     "loc": "",
+     "why": "Xcode stores the key as INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]"
+    }
+   ]
+  },
+  {
+   "name": "mastodon-ios",
+   "repo": "mastodon/mastodon-ios",
+   "commit": "f3dc8d37ad81a8aaa5607f0086bd78d3e41430fb",
+   "stack": "ios-native",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "WidgetExtension",
+     "verdict": "tp",
+     "note": "uses UserDefaults and the repo has no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "Package.swift",
+     "verdict": "tp",
+     "note": "Alamofire and SDWebImage are on Apple's list"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "WidgetExtension/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "MastodonSDK/Sources/MastodonCore/Service/Notification/NotificationService.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "WidgetExtension/Base.lproj/WidgetExtension.intentdefinition",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "WidgetExtension"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.usage_strings",
+     "loc": "",
+     "why": "photo use is add-only; camera key is in InfoPlist.strings"
+    },
+    {
+     "rule": "apple.iap_restore",
+     "loc": "Deliverfile",
+     "why": "a fastlane config mentions in_app_purchases"
+    }
+   ]
+  },
+  {
+   "name": "social-app",
+   "repo": "bluesky-social/social-app",
+   "commit": "b4a27408716013275f9b0d84004f1dc93096ddae",
+   "stack": "expo",
+   "labels": [
+    {
+     "rule": "apple.downloaded_code",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "expo-updates dependency: over-the-air updates"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "modules/Share-with-Bluesky/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "app.config.js",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "modules/BlueskyNSE/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "apple.iap_restore",
+     "loc": "BlueskyClip",
+     "why": "StoreKit is imported for SKOverlay, not purchases"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "SharedPrefs",
+     "why": "the category is declared in app.config.js privacyManifests"
+    }
+   ]
+  },
+  {
+   "name": "react-native-template-obytes",
+   "repo": "obytes/react-native-template-obytes",
+   "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
+   "stack": "expo",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacyManifests config"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "inherited from the Expo SDK"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "arfoundation-samples",
+   "repo": "Unity-Technologies/arfoundation-samples",
+   "commit": "16489599d11baf15548b1d8b632bc455c65e07ca",
+   "stack": "unity",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ProjectSettings",
+     "verdict": "unverified",
+     "note": "Unity may add the key in a build step"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "Unity may add a manifest at build time"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "AndroidTargetSdkVersion is 0 (automatic)"
+    },
+    {
+     "rule": "apple.arkit_experience",
+     "loc": "Packages/manifest.json",
+     "verdict": "tp",
+     "note": "the rule states presence only (AR code found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "both.privacy_policy",
+     "loc": "",
+     "why": "'amplitude' appears only in a .unity scene value"
+    }
+   ]
+  },
+  {
+   "name": "phonegap-app-developer",
+   "repo": "phonegap/phonegap-app-developer",
+   "commit": "0ae5e3daf344da9ed474e5f1ae12c274fab288c3",
+   "stack": "cordova",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "config.xml",
+     "verdict": "unverified",
+     "note": "config lacks the key; a plugin may add it"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "Cordova may add a manifest at build time"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no targetSdk preference"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Cordova is on Apple's list"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "PeopleInSpace",
+   "repo": "joreilly/PeopleInSpace",
+   "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
+   "stack": "kotlin-multiplatform",
+   "labels": [
+    {
+     "rule": "apple.app_icon",
+     "loc": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/Assets.xcassets/AppIcon.appiconset/Con",
+     "verdict": "tp",
+     "note": "Contents.json 1024 slot has no filename"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy in repo"
+    },
+    {
+     "rule": "play.release_debug_signing",
+     "loc": "wearApp/build.gradle.kts",
+     "verdict": "tp",
+     "note": "wearApp release signingConfig = debug, commented 'temporary hack'"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/Info.plist",
+     "verdict": "tp",
+     "note": "plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "app/src/main/AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "usesCleartextTraffic=true in app manifest"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "both.privacy_policy",
+     "loc": "",
+     "why": "'crashlytics' appeared only in .gitignore"
+    }
+   ]
+  },
+  {
+   "name": "KaMPKit",
+   "repo": "touchlab/KaMPKit",
+   "commit": "4af02006be4be589e6848f097a92d97539300821",
+   "stack": "kotlin-multiplatform",
+   "labels": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "gradle/libs.versions.toml",
+     "verdict": "tp",
+     "note": "targetSdk 35 in gradle/libs.versions.toml"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "ios/KaMPKitiOS/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "Contents.json 1024 slot has no filename"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "ios/KaMPKitiOS/Koin.swift",
+     "verdict": "tp",
+     "note": "Koin.swift: UserDefaults(suiteName:) and no privacy manifest"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ios/KaMPKitiOS/Info.plist",
+     "verdict": "tp",
+     "note": "plist has no ITSAppUsesNonExemptEncryption"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "libs.versions.toml"
+    }
+   ],
+   "must_not": []
+  },
+  {
+   "name": "isowords",
+   "repo": "pointfreeco/isowords",
+   "commit": "c727d3a7c49cf0c98f2fa4f24c562f81e30165f7",
+   "stack": "ios-swiftui",
+   "labels": [
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/CubeCorePreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/CubePreviewPreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/GameOverPreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/HomeFeaturePreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/LeaderboardsPreview/Assets.xcassets/AppIcon.appiconset/Contents.jso",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/OnboardingPreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/SettingsPreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/TrailerPreview/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/Previews/UpgradeInterstitialPreview/Assets.xcassets/AppIcon.appiconset/Conte",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no PrivacyInfo.xcprivacy"
+    },
+    {
+     "rule": "apple.required_reason_api",
+     "loc": "Sources/UserDefaultsClient/LiveKey.swift",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/AppClip/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "App/iOS/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon PNGs are Git LFS pointers in this clone (131 bytes); Preview apps have no icon file"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/AppClip/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/CubeCorePreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/CubePreviewPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/GameOverPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/HomeFeaturePreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/LeaderboardsPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/OnboardingPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/SettingsPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/TrailerPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "App/Previews/UpgradeInterstitialPreview/Info.plist",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.xcode_version",
+     "loc": ".github/workflows/ci.yml",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.xcode_version",
+     "loc": ".github/workflows/format.yml",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.gamecenter_ids",
+     "loc": "Sources/GameOverFeature/CompletedMatch.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (Game Center code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "Sources/SettingsFeature/Settings.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "clean-architecture-swiftui",
+   "repo": "nalexn/clean-architecture-swiftui",
+   "commit": "9eca97b8cfff96a14084b564b1fefd949c93d232",
+   "stack": "ios-swiftui",
+   "labels": [
+    {
+     "rule": "apple.app_icon",
+     "loc": "CountriesSwiftUI/Resources/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "Contents.json 1024 slot has no filename"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "project.pbxproj (generated Info.plist)",
+     "verdict": "tp",
+     "note": "no ITSAppUsesNonExemptEncryption in generated plist settings"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "CountriesSwiftUI/Interactors/UserPermissionsInteractor.swift",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "Rocket.Chat.ReactNative",
+   "repo": "RocketChat/Rocket.Chat.ReactNative",
+   "commit": "fb99c2c9fcc2bf4b5169bea245b29fbc56ac5a4e",
+   "stack": "react-native-bare",
+   "labels": [
+    {
+     "rule": "apple.background_modes",
+     "loc": "ios/RocketChatRN/Info.plist",
+     "verdict": "tp",
+     "note": "UIBackgroundModes lists fetch; no fetch handler or background-fetch library in the repo"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "ios/Podfile.lock",
+     "verdict": "tp",
+     "note": "Podfile.lock lists Firebase pods from Apple's list"
+    },
+    {
+     "rule": "play.fgs_type",
+     "loc": "android/app/src/main/AndroidManifest.xml",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.app_extensions",
+     "loc": "ios/ShareRocketChatRN/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (app extension found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "the rule states presence only (push notification code found); the matched code or plist is there"
+    },
+    {
+     "rule": "apple.siri_intents",
+     "loc": "ios/NotificationService/Info.plist",
+     "verdict": "tp",
+     "note": "the rule states presence only (Siri or Shortcuts intents found); the matched code or plist is there"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "apple.deployment_target",
+     "loc": "",
+     "why": "project-level 11.0 default is overridden by every iOS target (16.4)"
+    },
+    {
+     "rule": "apple.push_marketing",
+     "loc": "jest.setup.js",
+     "why": "jest.setup.js is test configuration, not app code"
+    },
+    {
+     "rule": "play.cleartext_config",
+     "loc": "src/debug",
+     "why": "debug-variant config is not shipped"
+    }
+   ]
+  },
+  {
+   "name": "xBull-Wallet",
+   "repo": "Creit-Tech/xBull-Wallet",
+   "commit": "8308875557be12f25aac9b984152c822d2ff1989",
+   "stack": "capacitor",
+   "labels": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "android/variables.gradle",
+     "verdict": "tp",
+     "note": "targetSdk 34 in android/variables.gradle"
+    },
+    {
+     "rule": "apple.crypto_wallet_mining",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Stellar wallet: package.json depends on wallet libraries"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ios/App/App/Info.plist",
+     "verdict": "tp",
+     "note": "plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.ipad_support",
+     "loc": "ios/App/App.xcodeproj/project.pbxproj",
+     "verdict": "tp",
+     "note": "TARGETED_DEVICE_FAMILY = 1"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Capacitor and Cordova are on Apple's list"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "variables.gradle"
+    }
+   ],
+   "must_not": []
+  },
+  {
+   "name": "ionic-geofence",
+   "repo": "cowbell/ionic-geofence",
+   "commit": "4f0c7b513c29f75172dbabc5a484b54754a7fbb2",
+   "stack": "cordova",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "config.xml (Cordova)",
+     "verdict": "tp",
+     "note": "config.xml has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Cordova is on Apple's list"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "config.xml sets no android-targetSdkVersion"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "apple.usage_strings",
+     "loc": "",
+     "why": "cordova-plugin-geolocation 2.1.0 plugin.xml supplies NSLocationWhenInUseUsageDescription (checked)"
+    }
+   ]
+  },
+  {
+   "name": "audio-streaming-app",
+   "repo": "24hourkirtan/audio-streaming-app",
+   "commit": "f9a3eaba5453abd7f1c0154af7331f7e0b02aa8c",
+   "stack": "cordova",
+   "labels": [
+    {
+     "rule": "play.target_sdk",
+     "loc": "config.xml",
+     "verdict": "tp",
+     "note": "config.xml android-targetSdkVersion 23"
+    },
+    {
+     "rule": "apple.usage_strings",
+     "loc": "config.xml",
+     "verdict": "tp",
+     "note": "cordova-plugin-media 5.0.1 plugin.xml adds no NSMicrophoneUsageDescription (checked)"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "config.xml (Cordova)",
+     "verdict": "tp",
+     "note": "config.xml has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "apple.third_party_sdk_manifest",
+     "loc": "package.json",
+     "verdict": "tp",
+     "note": "Cordova is on Apple's list"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.usage_strings",
+     "loc": "config.xml"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "both.ugc_moderation",
+     "loc": "",
+     "why": "only match was inside a vendored ionic.bundle.min.js"
+    }
+   ]
+  },
+  {
+   "name": "BoatAttack",
+   "repo": "Unity-Technologies/BoatAttack",
+   "commit": "6acf5f773a440030489cb5e2b3c009fb5fe1e8ce",
+   "stack": "unity",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "ProjectSettings/ProjectSettings.asset (Unity)",
+     "verdict": "tp",
+     "note": "ProjectSettings has no export compliance key"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "both.privacy_policy",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "Unity AndroidTargetSdkVersion is automatic"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "both.privacy_policy",
+     "loc": "",
+     "why": "'amplitude' was a shader variable in GerstnerWaves.hlsl"
+    }
+   ]
+  },
+  {
+   "name": "dotnet-maui-workshop",
+   "repo": "dotnet-presentations/dotnet-maui-workshop",
+   "commit": "4ee39d54476c83f7aa08bfba19c40058ff21119c",
+   "stack": "dotnet-maui",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Community Modules/XAML/Part 1 - Fundamentals/Finish/MonkeyFinder/Platforms/iOS/I",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Community Modules/XAML/Part 2 - Responsibility/Finish/MonkeyFinder/Platforms/iOS",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Community Modules/XAML/Part 3 - Magic Values/Finish/MonkeyFinder/Platforms/iOS/I",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Community Modules/XAML/Part 4 - Naming/Finish/MonkeyFinder/Platforms/iOS/Info.pl",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Community Modules/XAML/Part 5 - Custom Types/Finish/MonkeyFinder/Platforms/iOS/I",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Finish/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 1 - Displaying Data/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 2 - MVVM/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 3 - Navigation/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 4 - Platform Features/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 5 - CollectionView/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Part 6 - AppThemes/MonkeyFinder/Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "TargetFramework net8.0-android has no API number"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Platforms/iOS/Info.plist"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "apple.version_keys",
+     "loc": "",
+     "why": "MAUI generates version keys from the csproj; MacCatalyst plists are macOS"
+    }
+   ]
+  },
+  {
+   "name": "MauiFinance",
+   "repo": "cemahseri/MauiFinance",
+   "commit": "2845c5eb04aa95ed85e24b89cad4c08f7b1698b9",
+   "stack": "dotnet-maui",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "ecommerce_maui",
+   "repo": "exendahal/ecommerce_maui",
+   "commit": "fa71a1c340631b37f92e4af8d4e18ed39cc29962",
+   "stack": "dotnet-maui",
+   "labels": [
+    {
+     "rule": "apple.account_deletion",
+     "loc": "ViewModel/LoginViewModel.cs",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "Platforms/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Platforms/iOS/Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "play.account_deletion",
+     "loc": "ViewModel/LoginViewModel.cs",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    }
+   ],
+   "must_find": [],
+   "must_not": []
+  },
+  {
+   "name": "sourceofmana",
+   "repo": "sourceofmana/sourceofmana",
+   "commit": "14af69cbf069854c32a6d711f66ee923ae4c7b1c",
+   "stack": "godot",
+   "labels": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "export_presets.cfg (Godot iOS)",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "both.privacy_policy",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "Sentry addon in Monitoring.gd; no privacy policy link found"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "gradle_build/target_sdk is empty (engine default)"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "apple.export_compliance",
+     "loc": "export_presets.cfg"
+    }
+   ],
+   "must_not": [
+    {
+     "rule": "play.16kb",
+     "loc": "",
+     "why": "desktop x86_64 plugin libraries never ship in an APK"
+    },
+    {
+     "rule": "apple.version_keys",
+     "loc": "",
+     "why": "xcframework container plists are not apps"
+    },
+    {
+     "rule": "apple.emulator_or_mini_apps",
+     "loc": "",
+     "why": "only a libretro URL in a shader file comment"
+    }
+   ]
+  },
+  {
+   "name": "godot-tiny-mmo",
+   "repo": "SlayHorizon/godot-tiny-mmo",
+   "commit": "f4ed04f20963c3285117e58b1149fa1117658d3c",
+   "stack": "godot",
+   "labels": [
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "gradle_build/target_sdk is empty (engine default)"
+    }
+   ],
+   "must_find": [],
+   "must_not": [
+    {
+     "rule": "both.privacy_policy",
+     "loc": "",
+     "why": "'amplitude' in a GDScript file is not an analytics SDK"
+    }
+   ]
+  },
+  {
+   "name": "GodSVG",
+   "repo": "MewPurPur/GodSVG",
+   "commit": "adb33da236ab5bcd19996ea4a381a3d47aa3f59f",
+   "stack": "godot",
+   "labels": [
+    {
+     "rule": "play.sensitive_permissions",
+     "loc": "export_presets.cfg",
+     "verdict": "tp",
+     "note": "export_presets.cfg enables permissions/manage_external_storage"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "gradle_build/target_sdk is empty (engine default)"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.sensitive_permissions",
+     "loc": "export_presets.cfg"
+    }
+   ],
+   "must_not": []
+  },
+  {
+   "name": "sample-Groceries",
+   "repo": "NativeScript/sample-Groceries",
+   "commit": "7b0cca917754dcc5f121529aad531d7c5d63b5a8",
+   "stack": "nativescript",
+   "labels": [
+    {
+     "rule": "play.exported_missing",
+     "loc": "app/App_Resources/Android/src/main/AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "NativeScriptActivity has an intent-filter and no android:exported"
+    },
+    {
+     "rule": "apple.app_icon",
+     "loc": "app/App_Resources/iOS/Assets.xcassets/AppIcon.appiconset/Contents.json",
+     "verdict": "tp",
+     "note": "icon set has no 1024x1024 entry"
+    },
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "apple.account_deletion",
+     "loc": "app/login/login.component.ts",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "apple.export_compliance",
+     "loc": "app/App_Resources/iOS/Info.plist",
+     "verdict": "tp",
+     "note": "Info.plist has no ITSAppUsesNonExemptEncryption"
+    },
+    {
+     "rule": "play.account_deletion",
+     "loc": "app/login/login.component.ts",
+     "verdict": "unverified",
+     "note": "not checked by hand"
+    },
+    {
+     "rule": "play.target_sdk_unknown",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "App_Resources app.gradle sets no targetSdkVersion"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.exported_missing",
+     "loc": "App_Resources"
+    }
+   ],
+   "must_not": []
+  },
+  {
+   "name": "IITC-Prime",
+   "repo": "IITC-CE/IITC-Prime",
+   "commit": "6c8432747301d85e677595ebfa67d73a41b4fc99",
+   "stack": "nativescript",
+   "labels": [
+    {
+     "rule": "apple.privacy_manifest",
+     "loc": "(project)",
+     "verdict": "tp",
+     "note": "no privacy manifest"
+    },
+    {
+     "rule": "play.cleartext",
+     "loc": "App_Resources/Android/src/main/AndroidManifest.xml",
+     "verdict": "tp",
+     "note": "usesCleartextTraffic=true in AndroidManifest"
+    },
+    {
+     "rule": "listing.play_icon",
+     "loc": "icon.png",
+     "verdict": "unverified",
+     "note": "24-bit RGB PNG; the page says 32-bit with alpha but real enforcement of a missing alpha channel is not stated"
+    }
+   ],
+   "must_find": [
+    {
+     "rule": "play.cleartext",
+     "loc": "App_Resources"
+    }
+   ],
+   "must_not": []
+  }
+ ]
+}

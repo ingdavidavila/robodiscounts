@@ -1,0 +1,1534 @@
+{
+ "rules": [
+  {
+   "id": "play.exported_missing",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "blocker",
+   "title": "Component with an intent-filter has no android:exported",
+   "check": {
+    "type": "android_exported_missing"
+   },
+   "fix": "Android 12+: activities, services and receivers that use intent filters must declare android:exported, or the app can't be installed on Android 12 or higher. Set true for the LAUNCHER activity; in most other cases false.",
+   "source": "https://developer.android.com/about/versions/12/behavior-changes-12",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "play.fgs_type",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "Foreground services without a foregroundServiceType",
+   "check": {
+    "type": "android_fgs_type_missing"
+   },
+   "fix": "Apps targeting Android 14 must give foreground services a type (camera, location, mediaPlayback, dataSync and others), plus the matching permission. If a service isn't a foreground service, ignore this.",
+   "source": "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "play.release_debug_signing",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Release build is signed with the debug key",
+   "check": {
+    "type": "android_release_debug_signing"
+   },
+   "fix": "Google's signing docs: the debug certificate is insecure by design and most app stores, including Google Play, do not accept apps signed with it. Create a release keystore and point the release build type at it.",
+   "source": "https://developer.android.com/studio/publish/app-signing",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "apple.app_icon",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "iOS app icon is missing or not 1024x1024",
+   "check": {
+    "type": "ios_app_icon",
+    "size": 1024
+   },
+   "fix": "Apple's Human Interface Guidelines specify a 1024x1024 px square app icon for iOS (layered, via Icon Composer in Xcode 26, or an AppIcon asset). Add a 1024x1024 image to the icon set. Apple's upload validation of this was not confirmed.",
+   "source": "https://developer.apple.com/design/human-interface-guidelines/app-icons",
+   "verified": "2026-11-25 (partly: upload validation not confirmed)"
+  },
+  {
+   "id": "apple.launch_screen",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "No launch screen configured",
+   "check": {
+    "type": "ios_launch_screen"
+   },
+   "fix": "Apple documents UILaunchScreen (no storyboard) and UILaunchStoryboardName as the keys that define the launch screen. What happens without one is not stated on those pages.",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/uilaunchscreen",
+   "verified": "2026-11-25 (partly: consequence not stated)"
+  },
+  {
+   "id": "apple.deployment_target",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Deployment target below the App Store minimum",
+   "check": {
+    "type": "ios_deployment_target",
+    "min_version": [
+     13,
+     0
+    ]
+   },
+   "fix": "Since 9 September 2026, iOS and iPadOS apps uploaded to App Store Connect must target iOS 13 or later. Raise IPHONEOS_DEPLOYMENT_TARGET (or the Podfile platform line). Extension and test targets may be listed too.",
+   "source": "https://developer.apple.com/news/upcoming-requirements/",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "apple.xcode_version",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "CI builds with an Xcode older than the upload minimum",
+   "check": {
+    "type": "ios_xcode_version",
+    "min_major": 26
+   },
+   "fix": "Since 28 April 2026, apps uploaded to App Store Connect must be built with Xcode 26 or later using the iOS 26 SDK. Update the Xcode version your CI uses.",
+   "source": "https://developer.apple.com/news/upcoming-requirements/",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "apple.push_entitlement",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Push notification code without the aps-environment entitlement",
+   "check": {
+    "type": "ios_push_entitlement",
+    "signal": "UNUserNotificationCenter|registerForRemoteNotifications|FirebaseMessaging|firebase_messaging|OneSignal|expo-notifications|react-native-push-notification|PushNotificationIOS|@react-native-firebase/messaging|react-native-notifications|PushKit"
+   },
+   "fix": "Enable the Push Notifications capability in Xcode; that adds the aps-environment entitlement (Xcode sets development or production from the provisioning profile). If your signing is configured outside the repo, ignore this.",
+   "source": "https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment",
+   "verified": "2026-11-25 (partly: consequence not stated)"
+  },
+  {
+   "id": "apple.background_modes",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Background mode without matching code",
+   "check": {
+    "type": "ios_background_modes",
+    "signals": {
+     "remote-notification": "UNUserNotificationCenter|registerForRemoteNotifications|FirebaseMessaging|firebase_messaging|OneSignal|expo-notifications|react-native-push-notification|PushNotificationIOS|react-native-notifications",
+     "audio": "AVAudioPlayer|AVPlayer|AVAudioSession|just_audio|audioplayers|expo-av|react-native-track-player|react-native-sound|flutter_sound|MPNowPlayingInfoCenter",
+     "voip": "PushKit|CallKit|callkeep|CXProvider|WebRTC|twilio|agora|livekit",
+     "fetch": "BGTaskScheduler|background_fetch|BackgroundFetch|workmanager|expo-background-fetch|performFetchWithCompletionHandler",
+     "processing": "BGTaskScheduler|BGProcessingTask|workmanager",
+     "bluetooth-central": "CBCentralManager|flutter_blue|react-native-ble|ble-plx"
+    }
+   },
+   "fix": "Guideline 2.5.4: multitasking apps may only use background services for their intended purposes (VoIP, audio playback, location, task completion, local notifications and so on). Remove modes you don't use.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "both.payments_iap",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "Payment SDK without an in-app purchase library",
+   "check": {
+    "type": "payments_without_iap",
+    "payment": "(?i)stripe|paypal|braintree|razorpay|paystack|flutterwave|square-in-app",
+    "iap": "StoreKit|SKPaymentQueue|in_app_purchase|react-native-iap|expo-in-app-purchases|com\\.android\\.billingclient|BillingClient|billing-ktx|RevenueCat|purchases_flutter|react-native-purchases|adapty|glassfy|qonversion"
+   },
+   "fix": "If the app sells digital content or features (subscriptions, in-game currency, premium access, unlocking functionality), Apple 3.1.1 requires in-app purchase and Google Play's Payments policy requires Play Billing. Physical goods and real-world services are different; if that is all you sell, ignore this.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9858738",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "listing.apple_text_limits",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store text is over its length limit",
+   "check": {
+    "type": "listing_limits",
+    "android": false,
+    "limits": {
+     "name.txt": {
+      "max": 30,
+      "min": 2
+     },
+     "subtitle.txt": {
+      "max": 30
+     },
+     "promotional_text.txt": {
+      "max": 170
+     },
+     "description.txt": {
+      "max": 4000
+     },
+     "keywords.txt": {
+      "max": 100,
+      "unit": "bytes"
+     }
+    }
+   },
+   "fix": "App Store Connect limits: name 2 to 30 characters, subtitle 30, promotional text 170, description 4,000, keywords 100 bytes.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "listing.play_text_limits",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play listing text is over its length limit",
+   "check": {
+    "type": "listing_limits",
+    "android": true,
+    "limits": {
+     "title.txt": {
+      "max": 30
+     },
+     "short_description.txt": {
+      "max": 80
+     },
+     "full_description.txt": {
+      "max": 4000
+     }
+    }
+   },
+   "fix": "Google Play limits: app name 30 characters, short description 80, full description 4,000.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9859152",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "listing.apple_screenshots",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store screenshots have an unaccepted size or count",
+   "check": {
+    "type": "listing_screenshots",
+    "android": false,
+    "max": 10,
+    "sizes": [
+     [
+      312,
+      390
+     ],
+     [
+      368,
+      448
+     ],
+     [
+      396,
+      484
+     ],
+     [
+      410,
+      502
+     ],
+     [
+      416,
+      496
+     ],
+     [
+      422,
+      514
+     ],
+     [
+      640,
+      920
+     ],
+     [
+      640,
+      960
+     ],
+     [
+      640,
+      1096
+     ],
+     [
+      640,
+      1136
+     ],
+     [
+      750,
+      1334
+     ],
+     [
+      768,
+      1004
+     ],
+     [
+      768,
+      1024
+     ],
+     [
+      960,
+      600
+     ],
+     [
+      960,
+      640
+     ],
+     [
+      1024,
+      748
+     ],
+     [
+      1024,
+      768
+     ],
+     [
+      1080,
+      2340
+     ],
+     [
+      1125,
+      2436
+     ],
+     [
+      1136,
+      600
+     ],
+     [
+      1136,
+      640
+     ],
+     [
+      1170,
+      2532
+     ],
+     [
+      1179,
+      2556
+     ],
+     [
+      1206,
+      2622
+     ],
+     [
+      1242,
+      2208
+     ],
+     [
+      1242,
+      2688
+     ],
+     [
+      1260,
+      2736
+     ],
+     [
+      1280,
+      800
+     ],
+     [
+      1284,
+      2778
+     ],
+     [
+      1290,
+      2796
+     ],
+     [
+      1320,
+      2868
+     ],
+     [
+      1334,
+      750
+     ],
+     [
+      1440,
+      900
+     ],
+     [
+      1488,
+      2266
+     ],
+     [
+      1512,
+      2316
+     ],
+     [
+      1536,
+      2008
+     ],
+     [
+      1536,
+      2048
+     ],
+     [
+      1640,
+      2360
+     ],
+     [
+      1668,
+      2224
+     ],
+     [
+      1668,
+      2388
+     ],
+     [
+      1668,
+      2420
+     ],
+     [
+      1920,
+      1080
+     ],
+     [
+      2048,
+      1496
+     ],
+     [
+      2048,
+      1536
+     ],
+     [
+      2048,
+      2732
+     ],
+     [
+      2064,
+      2752
+     ],
+     [
+      2208,
+      1242
+     ],
+     [
+      2224,
+      1668
+     ],
+     [
+      2266,
+      1488
+     ],
+     [
+      2316,
+      1512
+     ],
+     [
+      2340,
+      1080
+     ],
+     [
+      2360,
+      1640
+     ],
+     [
+      2388,
+      1668
+     ],
+     [
+      2420,
+      1668
+     ],
+     [
+      2436,
+      1125
+     ],
+     [
+      2532,
+      1170
+     ],
+     [
+      2556,
+      1179
+     ],
+     [
+      2560,
+      1600
+     ],
+     [
+      2622,
+      1206
+     ],
+     [
+      2688,
+      1242
+     ],
+     [
+      2732,
+      2048
+     ],
+     [
+      2736,
+      1260
+     ],
+     [
+      2752,
+      2064
+     ],
+     [
+      2778,
+      1284
+     ],
+     [
+      2796,
+      1290
+     ],
+     [
+      2868,
+      1320
+     ],
+     [
+      2880,
+      1800
+     ],
+     [
+      3840,
+      2160
+     ]
+    ]
+   },
+   "fix": "App Store Connect needs at least one and at most 10 screenshots per device size, in .jpeg, .jpg or .png, at one of the accepted pixel sizes (listed on the source page; framed or resized images fail).",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "listing.play_screenshots",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play phone screenshot count is outside 2 to 8",
+   "check": {
+    "type": "listing_screenshots",
+    "android": true,
+    "min": 2,
+    "max": 8
+   },
+   "fix": "Google Play wants two to eight phone screenshots on the main store listing.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9859152",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "both.privacy_policy",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "No privacy policy link found",
+   "check": {
+    "type": "privacy_policy",
+    "signal": "(?i)privacy[-_ ]?policy|privacypolicy|privacy_url|privacyUrl"
+   },
+   "fix": "Apple requires a Privacy Policy URL for iOS and macOS apps, and Google requires a valid privacy policy in both the store listing and inside the app. This check only looks in app code, config and store metadata files; the URL you enter in the store consoles is not visible here.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/10144311",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "both.ugc_moderation",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "User-generated content without report/block moderation",
+   "check": {
+    "type": "ugc_without_moderation",
+    "ugc": "stream-chat|sendbird|GiftedChat|gifted-chat|flutter_chat_ui|dash_chat|pubnub|twilio-conversations|createComment|postComment|CommentList|ChatScreen",
+    "moderation": "(?i)report[_-]?(user|content|abuse|post|message|comment)|block[_-]?user|reportContent|ReportDialog|moderation|flag[_-]?content"
+   },
+   "fix": "Apple 1.2 requires a way to filter objectionable content, a mechanism to report it, the ability to block abusive users, and published contact information. Google Play requires terms users accept, an in-app system to report and block, and ongoing moderation.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#user-generated-content",
+   "verified": "2026-11-25"
+  },
+  {
+   "id": "apple.required_reason_api",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Required-reason API used without a privacy manifest declaration",
+   "check": {
+    "type": "apple_required_reason_api",
+    "categories": {
+     "NSPrivacyAccessedAPICategoryFileTimestamp": "FileAttributeKey\\.(?:creationDate|modificationDate)|\\[\\s*\\.(?:creationDate|modificationDate)\\s*\\]|NSFileCreationDate|NSFileModificationDate|\\bfileModificationDate\\b|contentModificationDateKey|creationDateKey|NSURLContentModificationDateKey|NSURLCreationDateKey|\\b(?:getattrlistbulk|fgetattrlist|getattrlistat|fstatat|lstat|fstat)\\s*\\(|(?<!func )(?<![\\w.])stat\\s*\\(",
+     "NSPrivacyAccessedAPICategorySystemBootTime": "\\bsystemUptime\\b|\\bmach_absolute_time\\s*\\(",
+     "NSPrivacyAccessedAPICategoryDiskSpace": "volumeAvailableCapacity(?:ForImportantUsage|ForOpportunisticUsage)?Key|volumeTotalCapacityKey|NSURLVolume(?:Available|Total)Capacity(?:ForImportantUsage|ForOpportunisticUsage)?Key|\\bsystemFreeSize\\b|NSFileSystemFreeSize|NSFileSystemSize|FileAttributeKey\\.systemSize|\\[\\s*\\.systemSize\\s*\\]|\\b(?:statfs|statvfs|fstatfs|fstatvfs)\\s*\\(",
+     "NSPrivacyAccessedAPICategoryActiveKeyboards": "\\bactiveInputModes\\b",
+     "NSPrivacyAccessedAPICategoryUserDefaults": "\\bUserDefaults\\b|\\bNSUserDefaults\\b"
+    }
+   },
+   "fix": "If your app's code uses a required-reason API (file timestamps, system boot time, disk space, active keyboards, UserDefaults), report the category and an approved reason in the app's privacy manifest under NSPrivacyAccessedAPITypes. Since 1 May 2024 App Store Connect does not accept apps that don't. The requirement is documented for iOS, iPadOS, tvOS, visionOS and watchOS, so macOS, Linux, Windows, Android and web folders are skipped. Detection is a text search of the app's own native code (Pods and vendored folders are skipped); frameworks and extensions need their own manifest if they use the API.",
+   "source": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.third_party_sdk_manifest",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "SDKs from Apple's privacy-manifest list in use",
+   "check": {
+    "type": "apple_third_party_sdk_manifest",
+    "sdks": [
+     "Abseil",
+     "AFNetworking",
+     "Alamofire",
+     "AppAuth",
+     "BoringSSL",
+     "openssl_grpc",
+     "Capacitor",
+     "Charts",
+     "connectivity_plus",
+     "Cordova",
+     "device_info_plus",
+     "DKImagePickerController",
+     "DKPhotoGallery",
+     "FBAEMKit",
+     "FBLPromises",
+     "FBSDKCoreKit",
+     "FBSDKCoreKit_Basics",
+     "FBSDKLoginKit",
+     "FBSDKShareKit",
+     "file_picker",
+     "FirebaseABTesting",
+     "FirebaseAuth",
+     "FirebaseCore",
+     "FirebaseCoreDiagnostics",
+     "FirebaseCoreExtension",
+     "FirebaseCoreInternal",
+     "FirebaseCrashlytics",
+     "FirebaseDynamicLinks",
+     "FirebaseFirestore",
+     "FirebaseInstallations",
+     "FirebaseMessaging",
+     "FirebaseRemoteConfig",
+     "Flutter",
+     "flutter_inappwebview",
+     "flutter_local_notifications",
+     "fluttertoast",
+     "FMDB",
+     "geolocator_apple",
+     "GoogleDataTransport",
+     "GoogleSignIn",
+     "GoogleToolboxForMac",
+     "GoogleUtilities",
+     "grpcpp",
+     "GTMAppAuth",
+     "GTMSessionFetcher",
+     "hermes",
+     "image_picker_ios",
+     "IQKeyboardManager",
+     "IQKeyboardManagerSwift",
+     "Kingfisher",
+     "leveldb",
+     "Lottie",
+     "MBProgressHUD",
+     "nanopb",
+     "OneSignal",
+     "OneSignalCore",
+     "OneSignalExtension",
+     "OneSignalOutcomes",
+     "OpenSSL",
+     "OrderedSet",
+     "package_info",
+     "package_info_plus",
+     "path_provider",
+     "path_provider_ios",
+     "Promises",
+     "Protobuf",
+     "Reachability",
+     "RealmSwift",
+     "RxCocoa",
+     "RxRelay",
+     "RxSwift",
+     "SDWebImage",
+     "share_plus",
+     "shared_preferences_ios",
+     "SnapKit",
+     "sqflite",
+     "Starscream",
+     "SVProgressHUD",
+     "SwiftyGif",
+     "SwiftyJSON",
+     "Toast",
+     "UnityFramework",
+     "url_launcher",
+     "url_launcher_ios",
+     "video_player_avfoundation",
+     "wakelock",
+     "webview_flutter_wkwebview"
+    ]
+   },
+   "fix": "Apple lists commonly used SDKs that must ship a privacy manifest and a signature when you submit an app that includes them (any version, and SDKs that repackage them). Make sure the versions you use include both. Detection reads dependency files only and cannot see versions.",
+   "source": "https://developer.apple.com/support/third-party-SDK-requirements/",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.private_api",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "References Apple's private frameworks",
+   "check": {
+    "type": "apple_private_api",
+    "pattern": "/System/Library/PrivateFrameworks|\\bPrivateFrameworks/"
+   },
+   "fix": "Guideline 2.5.1: apps may only use public APIs. Remove the private framework references.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.web_engine",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Embeds a non-WebKit browser engine",
+   "check": {
+    "type": "apple_web_engine",
+    "pattern": "\\bGeckoView\\b|GeckoSession|org\\.mozilla\\.geckoview|\\blibcef\\b|ChromiumEmbeddedFramework|CEFBrowser"
+   },
+   "fix": "Guideline 2.5.6: apps that browse the web must use WebKit and WebKit JavaScript, unless you hold the alternative-browser-engine entitlement (EU and Japan). Use WKWebView or apply for the entitlement.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.ipad_support",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "iPhone-only app",
+   "check": {
+    "type": "apple_ipad_support"
+   },
+   "fix": "Guideline 2.4.1: iPhone apps should run on iPad whenever possible. Add iPad to the supported device families, or ignore this if iPhone-only is deliberate.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#hardware-compatibility",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.iap_restore",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "In-app purchases without a restore mechanism",
+   "check": {
+    "type": "apple_iap_restore",
+    "iap": "SKPaymentQueue|SKProductsRequest|SKPayment\\b|Product\\.products\\s*\\(|Transaction\\.updates|in_app_purchase|react-native-iap|expo-in-app-purchases|RevenueCat|purchases_flutter|react-native-purchases|adapty|glassfy|qonversion",
+    "restore": "restoreCompletedTransactions|restorePurchases|restore_purchases|restoreTransactions|restoreProducts|AppStore\\.sync|currentEntitlements|\\.restore\\s*\\("
+   },
+   "fix": "Guideline 3.1.1: make sure you have a restore mechanism for any restorable in-app purchases (non-consumables and subscriptions). Add a visible Restore Purchases action.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#payments",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.ads_in_extensions",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Ad SDK in an extension, widget, App Clip or watch target",
+   "check": {
+    "type": "apple_ads_in_extensions",
+    "ad_pods": "(?i)mobile-ads|googlemobileads|applovin|ironsource|unityads|vungle|chartboost|adcolony|fbaudiencenetwork|audiencenetwork",
+    "extension_targets": "(?i)extension|widget|clip|notification|keyboard|watch|intents?|messages|share"
+   },
+   "fix": "Guideline 2.5.18: display advertising should be limited to your main app binary and should not be included in extensions, App Clips, widgets, notifications, keyboards, watchOS apps and so on. Move the ad SDK out of that target.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.health_data_ads",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Health or fitness data APIs together with an ad SDK",
+   "check": {
+    "type": "apple_health_data_ads",
+    "health": "(?m)HealthKit|HKHealthStore|HKQuantityType|react-native-health|@kingstinct/react-native-healthkit|expo-health|package:health/|health_kit|CMPedometer|CMMotionActivityManager|^\\s+health:",
+    "ads": "google_mobile_ads|play-services-ads|GoogleMobileAds|Google-Mobile-Ads|react-native-google-mobile-ads|AppLovin|applovin|ironSource|ironsource|UnityAds|Vungle|Chartboost|AdColony|FBAudienceNetwork|Audience ?Network"
+   },
+   "fix": "Guideline 5.1.3: apps may not use or disclose to third parties data gathered in the health, fitness and medical research context (HealthKit, Motion and Fitness and similar) for advertising, marketing or other use-based data mining. Make sure the ad SDK never receives that data.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "both.kids_third_party_sdks",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "Child-directed app with third-party analytics or ad SDKs",
+   "check": {
+    "type": "both_kids_third_party_sdks",
+    "child_signal": "setTagForChildDirectedTreatment|tagForChildDirectedTreatment|TagForChildDirectedTreatment|tag_for_child_directed_treatment|tagForUnderAgeOfConsent|TagForUnderAgeOfConsent|isChildDirected|child_directed|childDirected|\\bCOPPA\\b|KidsCategory|kids[_ -]category|DesignedForFamilies",
+    "sdk_ids": [
+     "firebase_analytics",
+     "admob",
+     "facebook",
+     "adjust",
+     "mixpanel",
+     "product_analytics_other",
+     "attribution_other"
+    ]
+   },
+   "fix": "Apple 1.3 and 5.1.4: apps for kids should not include third-party analytics or third-party advertising, except in limited cases that follow the same terms. Google Play's Families policy allows only certified ad SDKs and no interest-based ads. Remove the SDKs or confirm they qualify.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9893335",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.vpn_app",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "VPN app: guideline 5.4 applies",
+   "check": {
+    "type": "apple_vpn_app",
+    "pattern": "NEVPNManager|NEPacketTunnelProvider|NETunnelProviderManager|NEVPNProtocol"
+   },
+   "fix": "Guideline 5.4: VPN apps must use the NEVPNManager API, may only be offered by developers enrolled as an organization, must declare what user data is collected and how it is used before any purchase or use, and may not sell, use or disclose data to third parties.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#vpn-apps",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.screen_recording_consent",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Screen recording code present",
+   "check": {
+    "type": "apple_screen_recording_consent",
+    "pattern": "RPScreenRecorder|RPBroadcastSampleHandler|RPBroadcastActivityViewController|ReplayKit"
+   },
+   "fix": "Guideline 2.5.14: apps must request explicit user consent and provide a clear visual or audible indication when recording, logging or otherwise making a record of user activity, including screen recordings.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "both.remote_web_content",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "The app's main content is a remote website",
+   "check": {
+    "type": "both_remote_web_content",
+    "load_url": "loadUrl\\s*\\(\\s*\\\"https?://"
+   },
+   "fix": "Apple 4.2.2 says apps shouldn't primarily be web clippings or a collection of links, and 4.2 expects more than a repackaged website. Google Play's Spam policy does not allow apps whose primary purpose is a web view of a website without the owner's permission. If you own the site, add substantial native functionality or be ready to show ownership.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9899034",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "play.webview_js_interface",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "WebView exposes an object with addJavascriptInterface",
+   "check": {
+    "type": "play_webview_js_interface",
+    "pattern": "\\baddJavascriptInterface\\s*\\("
+   },
+   "fix": "Google Play removes apps with the sensitive JavaScript interface vulnerability: an object added with addJavascriptInterface that untrusted web content can reach. Load only content you own into that WebView, or remove the interface (removeJavascriptInterface) before untrusted content loads.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/10768383",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.crypto_wallet_mining",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Cryptocurrency features: guideline 3.1.5 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "(?i)xmrig|cpuminer|stratum\\+tcp|bitcoinj|web3swift|WalletConnect|ethers(?:js)?\\b|@solana/web3\\.js|web3\\.dart",
+    "what": "cryptocurrency code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 3.1.5: wallets must be offered by a developer enrolled as an organization; apps may not mine cryptocurrency on device (cloud mining only); exchanges need licensing in each country where offered; ICOs and crypto-securities trading must come from approved financial institutions.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#cryptocurrencies",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.keyboard_extension",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Keyboard extension: guideline 4.4.1 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "com\\.apple\\.keyboard-service",
+    "suffixes": [
+     ".plist"
+    ],
+    "what": "keyboard extension found"
+   },
+   "fix": "Guideline 4.4.1: a keyboard extension must provide keyboard input, a way to switch to the next keyboard, and remain functional without full network access and without requiring full access; it may collect activity only to improve the keyboard, may not launch apps other than Settings, and may not repurpose keyboard buttons.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#extensions",
+   "verified": "2026-11-26"
+  },
+  {
+   "id": "apple.apple_pay_entitlement",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Apple Pay code without the merchant entitlement",
+   "check": {
+    "type": "apple_pay_entitlement",
+    "pattern": "PKPaymentRequest|PKPaymentAuthorizationViewController|PKPaymentAuthorizationController",
+    "entitlement": "com.apple.developer.in-app-payments"
+   },
+   "fix": "Add the Apple Pay capability (entitlement com.apple.developer.in-app-payments, a list of your merchant IDs). Guideline 4.9: show all material purchase information before the sale, use Apple Pay branding and interface elements correctly, and for recurring payments disclose the renewal term, what is provided, the price and how to cancel.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#apple-pay",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.downloaded_code",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Over-the-air code updates: guideline 2.5.2 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "react-native-code-push|CodePush|expo-updates|shorebird|capacitor-updater|@capgo/capacitor|cordova-plugin-code-push|cordova-plugin-ionic",
+    "what": "over-the-air code update library found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.2: apps must be self-contained and may not download, install or execute code that introduces or changes features or functionality of the app. Updates to interpreted code are governed by the Apple Developer Program License Agreement; keep over-the-air updates to fixes that do not change what the app is for, and check the agreement's current wording.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.matter_sdk",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Matter support: guideline 2.5.17 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "connectedhomeip|CHIPDeviceController|chip-tool|react-native-matter|matter_sdk",
+    "what": "non-Apple Matter component found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.17: apps that support Matter must use Apple's support framework for Matter to initiate pairing, and any Matter software component other than Apple's Matter SDK must be certified by the Connectivity Standards Alliance for the platform it runs on.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.template_service",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "App-builder template: guideline 4.2.6 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "(?i)appypie|buildfire|goodbarber|appmysite|appsgeyser|mobiloud|thunkable|andromo",
+    "what": "app-builder service reference found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.2.6: apps created from a commercialized template or app generation service are rejected unless submitted directly by the provider of the app's content. Submit under the content owner's own developer account and make the app clearly its own.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#minimum-functionality",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.remote_desktop",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Remote desktop client: guideline 4.2.7 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "(?i:libvncclient|RoyalVNC|FreeRDP|guacamole-common|react-native-vnc|rdp-client)|\\bnoVNC\\b|\\blibvnc\\b",
+    "what": "remote desktop code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.2.7: a remote desktop app that mirrors specific software or services must connect only to a user-owned personal computer or game console on the same local network, must not show a store or storefront, and must not offer purchasing outside in-app purchase.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#minimum-functionality",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.emulator_or_mini_apps",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Emulator or downloadable software: guideline 4.7 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "libretro|RetroArch|PPSSPP|mGBA|DOSBox|ScummVM",
+    "what": "emulator or mini-app host code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.7: apps may offer downloadable HTML5/JavaScript mini apps and games, streaming games, chatbots, plug-ins, and (for retro console and PC emulators) downloadable games. You are responsible for that software following all guidelines; it must follow the privacy rules, not expose native platform APIs to it, provide an index of the software, and let users identify software above the app's age rating.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.safari_extension",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Safari extension: guideline 4.4.2 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "com\\.apple\\.Safari\\.(web-)?extension",
+    "what": "Safari extension found",
+    "suffixes": [
+     ".plist"
+    ]
+   },
+   "fix": "Guideline 4.4.2: Safari extensions must run on the current version of Safari on the relevant Apple operating system, must not interfere with System or Safari UI elements, and must never include malicious or misleading content or code.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#extensions",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.ads_location_only",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Location permission with ads but no location feature",
+   "check": {
+    "type": "android_ads_combo",
+    "ads": true,
+    "permissions": [
+     "ACCESS_FINE_LOCATION",
+     "ACCESS_COARSE_LOCATION"
+    ],
+    "absent_pattern": "LocationManager|FusedLocationProviderClient|requestLocationUpdates|getLastKnownLocation|geolocator|expo-location|react-native-geolocation|@capacitor/geolocation|cordova-plugin-geolocation|LocationServices",
+    "what": "declares {perm} and includes an ad SDK ({ad}), but no code that uses the location was found"
+   },
+   "fix": "Google Play's Ads policy: location permissions may only be requested to implement current features or services in your app, not solely for the use of ads. Remove the permission, or add the feature that uses it. If location is used for ads, say so in the privacy policy and link the ad networks' policies.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9857753",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.ads_lockscreen",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "Ads with lock-screen features",
+   "check": {
+    "type": "android_ads_combo",
+    "ads": true,
+    "pattern": "setShowWhenLocked|FLAG_SHOW_WHEN_LOCKED|android:showWhenLocked\\s*=\\s*\"true\"|ACTION_SCREEN_OFF|KeyguardManager",
+    "what": "ad SDK ({ad}) together with lock-screen code"
+   },
+   "fix": "Google Play's Ads policy: unless the exclusive purpose of the app is a lock screen, apps may not introduce ads or features that monetize the locked display of a device. Keep ads off lock-screen activities and widgets.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9857753",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.ads_overlay",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "Ads with a draw-over-other-apps permission",
+   "check": {
+    "type": "android_ads_combo",
+    "ads": true,
+    "permissions": [
+     "SYSTEM_ALERT_WINDOW"
+    ],
+    "what": "ad SDK ({ad}) together with {perm}"
+   },
+   "fix": "Google Play's Ads policy: ads may only be displayed inside the app serving them and must not interfere with other apps, the home screen or device buttons, including through overlays, companion functionality and widgetized ad units. Do not show ads in overlays.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9857753",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.ads_persistent_ids",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Persistent device identifier read next to an ad SDK",
+   "check": {
+    "type": "android_ads_combo",
+    "ads": true,
+    "pattern": "getImei\\(|getMeid\\(|getDeviceId\\(|getSubscriberId\\(|getSimSerialNumber\\(|Settings\\.Secure\\.ANDROID_ID|getMacAddress\\(",
+    "what": "ad SDK ({ad}) and code that reads a persistent device identifier"
+   },
+   "fix": "Google Play's Ads policy: the advertising ID may not be connected to persistent device identifiers (SSAID, MAC address, IMEI) for any advertising purpose, and apps must use the advertising ID in lieu of any other device identifier for advertising. Remove the identifier read or keep it fully separate from ads.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9857753",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.aaid_opt_out",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Advertising ID read without checking the opt-out",
+   "check": {
+    "type": "signal_without",
+    "signal": "getAdvertisingIdInfo|AdvertisingIdClient\\.",
+    "unless": "isLimitAdTrackingEnabled|isLimitAdTracking|limitAdTracking|LimitAdTracking",
+    "what": "reads the Android advertising ID but never checks the user's opt-out setting"
+   },
+   "fix": "Google Play's Ads policy: the status of the 'Opt out of Interest-based Advertising' or 'Opt out of Ads Personalization' setting must be verified on each access of the advertising ID, and a user who has opted out may not be profiled or targeted with personalized ads. Check AdvertisingIdClient.Info.isLimitAdTrackingEnabled each time.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9857753",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "play.persistent_device_ids",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Persistent device identifiers (IMEI, IMSI, SIM serial)",
+   "check": {
+    "type": "android_ads_combo",
+    "pattern": "getImei\\(|getMeid\\(|getSubscriberId\\(|getSimSerialNumber\\(",
+    "what": "code reads IMEI, MEID, IMSI or SIM serial number"
+   },
+   "fix": "Google Play's SDK requirements and User Data policy: persistent device identifiers (IMEI, IMSI, SIM serial) may not be linked to other personal and sensitive user data or resettable identifiers, except for SIM-linked telephony and enterprise device-owner management, and those uses must be prominently disclosed. Use an app-scoped identifier instead.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/13323374",
+   "verified": "2026-11-27"
+  },
+  {
+   "id": "apple.settings_deeplink",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Settings opened through a private URL scheme",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "App-Prefs:|prefs:root=",
+    "what": "private Settings URL scheme found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.4.4: do not suggest or require changes to system settings unrelated to your app's core functionality. Open Settings only with UIApplication.openSettingsURLString, which is the documented public API; App-Prefs: and prefs:root= links are undocumented and can be rejected under guideline 2.5.1 (public APIs only).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#hardware-compatibility",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.call_blocking",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Call, SMS or spam blocking: guideline 2.5.12 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "CXCallDirectoryProvider|ILMessageFilterQueryHandling|ILMessageFilterExtension",
+    "what": "call or message blocking extension found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.12: only block numbers that are confirmed spam; state the call, SMS and MMS blocking or spam identification features in your marketing text and explain the criteria for your blocked and spam lists; do not use the data for anything not directly related to operating or improving the app or extension (no tracking, profiles, sharing or selling).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.arkit_experience",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "ARKit: guideline 4.2.1 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "\\bARKit\\b|ARSCNView|ARSession\\b|RealityKit|com\\.unity\\.xr\\.arfoundation|ARCameraManager",
+    "what": "AR code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.2.1: apps using ARKit should provide rich and integrated augmented reality experiences; merely dropping a model into an AR view or replaying animation is not enough.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#minimum-functionality",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.app_extensions",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "App extension: guideline 4.4 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "NSExtensionPointIdentifier",
+    "what": "app extension found",
+    "skip_platform_dirs": true,
+    "suffixes": [
+     ".plist"
+    ]
+   },
+   "fix": "Guideline 4.4: apps hosting or containing extensions must comply with the App Extension Programming Guide (or the Safari extension documentation), should include some functionality such as help screens and settings, must clearly and accurately disclose the extensions in the marketing text, and the extensions may not include marketing, advertising or in-app purchases.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#extensions",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.mdm",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Mobile device management: guideline 5.5 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "com\\.apple\\.mdm|MDMServiceConfig|\\.mobileconfig\\b",
+    "what": "MDM code or profile found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 5.5: apps that offer MDM services must request the capability from Apple, may only be offered by commercial enterprises, educational institutions or government agencies (and in limited cases parental control or device security companies), must declare what data is collected and how it is used on a screen before any purchase or use, and may not sell, use or disclose data to third parties.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#mobile-device-management",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.siri_intents",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "SiriKit or Shortcuts intents: guideline 2.5.11 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "INIntent|IntentsSupported|AppShortcutsProvider|INExtension",
+    "what": "Siri or Shortcuts intents found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.11: only sign up for intents your app can handle without an additional app and that users would expect from its stated functionality, and make sure the vocabulary and phrases in your plist relate to your app and to the Siri functionality of the intents it registers.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.subscriptions",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Auto-renewable subscriptions: guideline 3.1.2 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "SubscriptionStoreView|Product\\.SubscriptionInfo|SKProductSubscriptionPeriod|subscriptionPeriod|autoRenewable|auto-renewable",
+    "what": "subscription code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 3.1.2(a): an auto-renewable subscription must provide ongoing value, last at least seven days, and be available on all of the user's devices where the app is available. Check the subscription terms shown to users and the other 3.1.2 conditions in the guideline.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#payments",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.push_marketing",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Push notifications: guideline 4.5.4 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "registerForRemoteNotifications|UNUserNotificationCenter|firebase_messaging|expo-notifications|react-native-push-notification|OneSignal|@react-native-firebase/messaging",
+    "what": "push notification code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.5.4: push notifications must not be required for the app to function and should not carry sensitive personal or confidential information; do not use them for promotions or direct marketing unless the customer opted in through consent language in your app's UI and can opt out in the app.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#apple-sites-and-services",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.gamecenter_ids",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "Game Center player IDs: guideline 4.5.5 applies",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "GKLocalPlayer|gamePlayerID|teamPlayerID|GameKit",
+    "what": "Game Center code found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 4.5.5: only use Game Center Player IDs in a manner approved by the Game Center terms and do not display them in the app or to any third party. Guideline 4.5.3 also bans trying to look up, trace, mine or harvest Player IDs or aliases.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#apple-sites-and-services",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.ads_in_extensions_spm",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Ad SDK package in an extension target",
+   "check": {
+    "type": "apple_ads_in_extensions_spm",
+    "ad_pods": "(?i)mobile-ads|googlemobileads|applovin|ironsource|unityads|vungle|chartboost|adcolony|fbaudiencenetwork|audiencenetwork",
+    "extension_targets": "(?i)extension|widget|clip|notification|keyboard|watch|intents?|messages|share"
+   },
+   "fix": "Guideline 2.5.18: display advertising should be limited to your main app binary and should not appear in extensions, App Clips or watch apps. Remove the ad package from the extension target.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.reason_codes",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Invalid required-reason declaration in the privacy manifest",
+   "check": {
+    "type": "apple_reason_codes_valid"
+   },
+   "fix": "Each NSPrivacyAccessedAPIType entry must name one of Apple's categories and list only reasons Apple approves for that category (for example CA92.1 for UserDefaults). If none fits, request a new approved reason from Apple.",
+   "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons",
+   "verified": "2026-11-28 (reason codes and category sizes read from Apple's page; the per-category assignment follows Apple's published table)"
+  },
+  {
+   "id": "apple.usage_string_quality",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Empty or placeholder purpose string",
+   "check": {
+    "type": "apple_usage_string_quality"
+   },
+   "fix": "Guideline 5.1.1: ensure your purpose strings clearly and completely describe your use of the data. Replace empty, placeholder and one-word strings with a sentence saying what the app does with the data.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.cleartext_config",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "advisory",
+   "title": "Network security config allows cleartext everywhere",
+   "check": {
+    "type": "android_cleartext_config"
+   },
+   "fix": "A base-config with cleartextTrafficPermitted=\"true\" opts every domain into HTTP. Allow cleartext only for the specific domains that need it, using domain-config.",
+   "source": "https://developer.android.com/privacy-and-security/security-config",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_screenshot_sizes",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play phone screenshot size",
+   "check": {
+    "type": "play_screenshot_sizes",
+    "min_px": 320,
+    "max_px": 3840,
+    "max_bytes": 8388608
+   },
+   "fix": "Play phone screenshots must be PNG or JPEG, up to 8 MB each, with each side between 320 px and 3,840 px.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "both.placeholder_content",
+   "store": "both",
+   "applies_to": "mobile",
+   "severity": "advisory",
+   "title": "Placeholder text left in the store listing",
+   "check": {
+    "type": "placeholder_content",
+    "pattern": "(?i)lorem ipsum|dolor sit amet"
+   },
+   "fix": "Guideline 2.1(a): submissions should be final versions; placeholder text, empty websites and other temporary content should be scrubbed before submission. Replace the placeholder text in the listing files.",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#app-completeness",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.ipv4_only",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "advisory",
+   "title": "IPv4-only addresses or APIs",
+   "check": {
+    "type": "ios_signal_note",
+    "pattern": "https?://(?!127\\.|0\\.0\\.0\\.0|10\\.|192\\.168\\.|172\\.(?:1[6-9]|2\\d|3[01])\\.|169\\.254\\.|localhost)\\d{1,3}(?:\\.\\d{1,3}){3}|\\b(?:gethostbyname|inet_aton|inet_addr|sockaddr_in)\\b",
+    "what": "IPv4 literal address or IPv4-only networking API found",
+    "skip_platform_dirs": true
+   },
+   "fix": "Guideline 2.5.5: apps must be fully functional on IPv6-only networks. Use host names instead of IPv4 address literals and address-family-independent APIs (getaddrinfo, URLSession, Network framework).",
+   "source": "https://developer.apple.com/app-store/review/guidelines/#software-requirements",
+   "verified": "2026-11-28 (guideline text read; the API names come from Apple's IPv6 guide, not re-read, so partly verified)"
+  },
+  {
+   "id": "apple.privacy_manifest_consistency",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Privacy manifest keys are malformed or inconsistent",
+   "check": {
+    "type": "apple_privacy_manifest_consistency"
+   },
+   "fix": "NSPrivacyTracking is a Boolean; when it is true, list the tracking domains in NSPrivacyTrackingDomains (an array of strings), and list domains only when tracking is true. NSPrivacyCollectedDataTypes and NSPrivacyAccessedAPITypes are arrays of dictionaries.",
+   "source": "https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytracking",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.application_id",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Application ID breaks the naming rules",
+   "check": {
+    "type": "android_application_id"
+   },
+   "fix": "The application ID must have at least two segments (one or more dots), each segment must start with a letter, and all characters must be alphanumeric or an underscore.",
+   "source": "https://developer.android.com/build/configure-app-module",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.bundle_id_format",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Bundle ID has invalid characters",
+   "check": {
+    "type": "apple_bundle_id_format"
+   },
+   "fix": "The bundle ID string must contain only alphanumeric characters (A-Z, a-z, 0-9), hyphens and periods, and must match the bundle ID entered in App Store Connect.",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleidentifier",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.debuggable_gradle",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "blocker",
+   "title": "Release build type is debuggable",
+   "check": {
+    "type": "android_gradle_release_debuggable"
+   },
+   "fix": "Remove debuggable true (isDebuggable = true in Kotlin) from the release build type; Google Play rejects debuggable builds.",
+   "source": "https://developer.android.com/studio/publish/preparing",
+   "verified": "2026-11-28 (same page as play.debuggable)"
+  },
+  {
+   "id": "play.fgs_type_invalid",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Unknown foreground service type",
+   "check": {
+    "type": "android_fgs_type_invalid"
+   },
+   "fix": "foregroundServiceType must be one of camera, connectedDevice, dataSync, health, location, mediaPlayback, mediaProjection, microphone, phoneCall, remoteMessaging, shortService, specialUse, systemExempted.",
+   "source": "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "play.fgs_type_permission",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "likely",
+   "title": "Foreground service type without its permission",
+   "check": {
+    "type": "android_fgs_type_permission"
+   },
+   "fix": "Apps targeting Android 14 must declare the matching permission for each foreground service type (for example FOREGROUND_SERVICE_CAMERA for camera). shortService needs none.",
+   "source": "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+   "verified": "2026-11-28 (permission table read from the page)"
+  },
+  {
+   "id": "play.version_code",
+   "store": "google",
+   "applies_to": "android",
+   "severity": "blocker",
+   "title": "versionCode outside Google Play's range",
+   "check": {
+    "type": "android_version_code"
+   },
+   "fix": "versionCode must be a positive integer; the greatest value Google Play allows is 2100000000.",
+   "source": "https://developer.android.com/studio/publish/versioning",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "apple.version_format",
+   "store": "apple",
+   "applies_to": "ios",
+   "severity": "likely",
+   "title": "Bundle version string has the wrong format",
+   "check": {
+    "type": "apple_version_format"
+   },
+   "fix": "CFBundleShortVersionString is up to three period-separated integers (such as 10.14.1) with only digits and periods; CFBundleVersion is period-separated integers.",
+   "source": "https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleshortversionstring",
+   "verified": "2026-11-28 (Apple says 'three'; the App Store also accepts one or two integers, so only more than three or other characters are flagged)"
+  },
+  {
+   "id": "listing.apple_release_notes",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "What's New text over the limit",
+   "check": {
+    "type": "apple_release_notes_limit",
+    "max": 4000
+   },
+   "fix": "The What's New text is limited to 4000 characters.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_icon",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play app icon format",
+   "check": {
+    "type": "play_icon"
+   },
+   "fix": "The Play app icon must be a 32-bit PNG with alpha, 512 x 512 px, at most 1024 KB.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_size",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play feature graphic size",
+   "check": {
+    "type": "play_feature_graphic_size"
+   },
+   "fix": "The feature graphic must be 1024 x 500 px.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_alpha",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play feature graphic has an alpha channel",
+   "check": {
+    "type": "play_feature_graphic_alpha"
+   },
+   "fix": "The feature graphic must be a JPEG or a 24-bit PNG without alpha.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_feature_missing",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "advisory",
+   "title": "Play feature graphic missing",
+   "check": {
+    "type": "play_feature_graphic_missing"
+   },
+   "fix": "You must provide a feature graphic (1024 x 500 px) to publish your store listing. Add featureGraphic.png next to icon.png.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.play_required_text",
+   "store": "google",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "Play listing text missing",
+   "check": {
+    "type": "play_required_text"
+   },
+   "fix": "Provide a title, a short description and a full description for each listing language.",
+   "source": "https://support.google.com/googleplay/android-developer/answer/9866151",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.apple_keywords_present",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store keywords missing",
+   "check": {
+    "type": "apple_keywords_present"
+   },
+   "fix": "Keywords are required: provide one or more keywords, up to 100 bytes in total.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
+  },
+  {
+   "id": "listing.apple_keyword_length",
+   "store": "apple",
+   "applies_to": "any",
+   "severity": "likely",
+   "title": "App Store keyword too short",
+   "check": {
+    "type": "apple_keyword_length"
+   },
+   "fix": "Each keyword must be longer than two characters.",
+   "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+   "verified": "2026-11-28"
+  }
+ ]
+}

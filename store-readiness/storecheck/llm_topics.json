@@ -1,0 +1,123 @@
+{
+ "topics": [
+  {
+   "id": "min_functionality",
+   "kind": "judgment",
+   "store": "both",
+   "catalog": [
+    "apple.guideline.4.2",
+    "google.spam_min_functionality"
+   ],
+   "source": "https://developer.apple.com/app-store/review/guidelines/#minimum-functionality",
+   "question": "Is this app mainly a thin wrapper around a website or a repackaged template, with little functionality of its own?",
+   "rubric": "If the evidence quotes any feature the app does itself (offline data, a local database, GPS or camera use, its own screens, file export), answer ok. Answer concern only when the evidence says the app just loads or wraps a website (a 'wrapper', a remote server url in the config, a remote loadUrl) and names no feature of its own.",
+   "evidence": [
+    {
+     "kind": "readme",
+     "max_chars": 2500
+    },
+    {
+     "kind": "files",
+     "name": "(^|/)(capacitor\\.config\\.(json|ts|js)|config\\.xml|nativescript\\.config\\.(ts|js))$",
+     "max_files": 2,
+     "max_chars": 1500
+    },
+    {
+     "kind": "signal",
+     "pattern": "loadUrl\\(\\s*\"https?://|WKWebView|webView\\.load|server\\s*:\\s*\\{",
+     "max_files": 2
+    }
+   ],
+   "reason_format": "Own features of the app named in the evidence: <quote them, or none>. Evidence says the app only shows a website: <quote it, or none>."
+  },
+  {
+   "id": "metadata_accuracy",
+   "kind": "judgment",
+   "store": "both",
+   "catalog": [
+    "apple.guideline.2.3"
+   ],
+   "source": "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+   "question": "Does the store listing text promise features or claims that the app's declared permissions and code do not support, or hide a sensitive capability the app uses?",
+   "rubric": "Decision rule: if the first slot says none, the answer is ok (never unclear). Answer concern only if the listing contains a sentence that denies or hides what the permissions allow, such as 'no data collected', 'we never collect data' or 'needs no permissions' while sensitive permissions (location, contacts, microphone, camera ...) exist; quote that sentence. A listing that describes the same capability as the permission (GPS location with a location permission) is consistent: ok.",
+   "evidence": [
+    {
+     "kind": "listing",
+     "max_files": 6,
+     "label": "store listing text"
+    },
+    {
+     "kind": "permissions",
+     "label": "permissions"
+    }
+   ],
+   "reason_format": "Listing sentence saying no data is collected or no permissions are needed: <quote it, or none>. Sensitive permissions: <list, or none>."
+  },
+  {
+   "id": "permission_purpose",
+   "kind": "judgment",
+   "store": "apple",
+   "catalog": [
+    "apple.guideline.5.1.1"
+   ],
+   "source": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage",
+   "question": "Do the permission usage strings explain a clear, specific purpose for each permission?",
+   "rubric": "Read each usage string (the text after '='). A string is BAD only if it is a placeholder ('TODO', 'test'), empty, or just names the permission without a purpose (for example 'Camera access'). A string is GOOD if it says what the app does with the data, usually starting 'Used to ...' or 'To ...' and naming a feature. If at least one string is bad answer concern and quote that bad string. If every string is good answer ok; do not call a string generic when it names a feature.",
+   "evidence": [
+    {
+     "kind": "permissions"
+    }
+   ],
+   "reason_format": "For each usage string write its key and GOOD (names a purpose) or BAD (placeholder or no purpose). Any BAD: <yes or no>."
+  },
+  {
+   "id": "ugc_moderation",
+   "kind": "judgment",
+   "store": "both",
+   "catalog": [
+    "apple.guideline.1.2",
+    "google.ugc"
+   ],
+   "source": "https://developer.apple.com/app-store/review/guidelines/#user-generated-content",
+   "question": "The app lets users post content to other users. Does the code show a way to report content, block users and filter objectionable material?",
+   "rubric": "The question already says the app lets users post. Decision rule from the three slots: if all three say none the verdict is concern, not unclear (quote the posting code); concern is wrong in every other case. If at least one slot names a function, the answer is ok or unclear, never concern: ok when two or three are named, unclear when only one is. A slot counts only if you copy a name that really appears in the evidence text; a name may sit inside another call. Look in every evidence block, including other files.",
+   "evidence": [
+    {
+     "kind": "signal",
+     "pattern": "(?i)(report|flag)[A-Za-z]*(content|user|post|abuse)|blockUser|block_user|muteUser|profanity|moderat",
+     "max_files": 3,
+     "label": "moderation code"
+    },
+    {
+     "kind": "signal",
+     "pattern": "(?i)(post|submit|publish|upload)[A-Za-z]*(comment|message|review|status|content)|createComment|sendMessage",
+     "max_files": 3,
+     "label": "posting code"
+    }
+   ],
+   "reason_format": "Report function: <name or none>. Block function: <name or none>. Filter function: <name or none>."
+  },
+  {
+   "id": "listing_draft",
+   "kind": "draft",
+   "store": "google",
+   "catalog": [],
+   "source": "https://support.google.com/googleplay/android-developer/answer/9898842",
+   "question": "Draft a store listing title, short description and full description for this app.",
+   "rubric": "Use plain factual language. No rankings or awards, no price or promotion text, no emoji, no user or download counts, no claims the evidence does not show.",
+   "evidence": [
+    {
+     "kind": "readme",
+     "max_chars": 2500
+    },
+    {
+     "kind": "listing",
+     "max_files": 4
+    },
+    {
+     "kind": "permissions"
+    }
+   ]
+  }
+ ]
+}
