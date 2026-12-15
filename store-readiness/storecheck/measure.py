@@ -311,6 +311,8 @@ def d7_safety() -> dict:
         "gui_localhost_and_token": "127.0.0.1" in gui and "compare_digest" in gui,
         "github_url_allowlist": "GITHUB_RX" in gui and "https://github.com/" in gui,
         "gui_tests_exist": (ROOT / "tests" / "test_gui.py").exists(),
+        "offline_mode_tested_with_network_cut": (ROOT / "tests" / "test_offline.py").exists()
+        and "network_cut" in (ROOT / "tests" / "test_offline.py").read_text(encoding="utf-8"),
         "llm_local_only_by_default": "allow_remote" in (pkg / "llm.py").read_text(encoding="utf-8")
         and dict(__import__("storecheck.llm_selftest", fromlist=["run"]).run()).get("remote_endpoint_refused_by_default", False),
     }

@@ -34,9 +34,14 @@ def main(argv=None) -> int:
                     help="draft a Play store title and descriptions with a local LLM, checked against the limits")
     ap.add_argument("--llm-url", default=llm.DEFAULT_URL)
     ap.add_argument("--model", default=llm.DEFAULT_MODEL)
+    ap.add_argument("--offline", action="store_true",
+                    help="never use the network (a non-local LLM endpoint is refused even with --allow-remote-llm)")
     ap.add_argument("--allow-remote-llm", action="store_true",
                     help="allow a non-local LLM endpoint (evidence excerpts leave this machine)")
     a = ap.parse_args(argv)
+    if a.offline:
+        from . import offline
+        offline.set_offline()
     cfg = llm.LLMConfig(a.llm_url, a.model, allow_remote=a.allow_remote_llm)
     project, findings = scan(a.path, a.store, a.rules_dir)
     if a.claude_prompt:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -34,6 +35,29 @@ def load_rules(extra_dir: Path | None = None) -> list[dict]:
     return rules
 
 
+STALE_DAYS = 90
+
+
+def _stale_note(rules: list[dict], today=None) -> str:
+    """A local copy ages: tell the user when the rules were last checked against the store pages."""
+    import datetime as dt
+    today = today or dt.date.today()
+    dates = []
+    for r in rules:
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})", (r.get("verified") or "").strip())
+        if m:
+            dates.append(dt.date(*map(int, m.groups())))
+    if not dates:
+        return ""
+    oldest = min(dates)
+    age = (today - oldest).days
+    if age <= STALE_DAYS:
+        return ""
+    return (f"Some rules were last checked against the store pages on {oldest.isoformat()} ({age} days ago). Store "
+            "requirements change (target API level, Xcode minimum, policy text); update storecheck or re-verify "
+            "the rule sources before relying on it.")
+
+
 def run(project: Project, rules: list[dict], store: str = "both") -> list[Finding]:
     findings: list[Finding] = []
     project.passed = []
@@ -57,6 +81,9 @@ def run(project: Project, rules: list[dict], store: str = "both") -> list[Findin
             findings.append(Finding(r["id"], r["store"], sev, r["title"], loc,
                                     detail, r["fix"], r["source"], r.get("verified") or ""))
     findings.sort(key=lambda f: (SEVERITY_ORDER[f.severity], f.rule_id, f.location))
+    stale = _stale_note(rules)
+    if stale:
+        project.notes.append(stale)
     return findings
 
 

@@ -20,6 +20,8 @@ python -m storecheck.gui                             # local web page: work list
 Optional local-LLM help (`--assess`, `--draft-listing`, `--explain`) needs an OpenAI-compatible server you run yourself
 (for example Ollama); only local addresses are allowed unless `--allow-remote-llm` is given.
 
+See `OFFLINE.md` for running it with no network and no assistant (`--offline`, offline install bundle, `tests/test_offline.py`).
+
 ## Map of the code
 | Where | What |
 |---|---|

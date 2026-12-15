@@ -3,6 +3,7 @@
 Checks an app against Google Play and Apple App Store requirements and recommends fixes. **Language-agnostic**: it never parses source code. It reads what the stores inspect (manifests, `Info.plist`, Gradle files, privacy manifests, `.so` libraries, built `.apk`/`.aab`/`.ipa`) and runs text-pattern searches that work in any language or framework (native, Flutter, React Native, Capacitor, Unity, Rust, Go, ...).
 
 Runs on Linux, macOS and Windows (CI runs the tests on all three; see `.github/workflows/storecheck.yml`). Python 3.10+, standard library only.
+**It runs entirely on your machine: no account, no cloud service, no telemetry. See [OFFLINE.md](OFFLINE.md) for installing and using it with no network and no AI assistant (`--offline`).**
 
 ```bash
 pip install ./store-readiness      # or: pip install git+https://github.com/<you>/<repo>#subdirectory=store-readiness

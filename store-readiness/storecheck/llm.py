@@ -52,6 +52,9 @@ class LLMConfig:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         if self.send:
             return self.send(messages)
+        from .offline import is_offline
+        if not is_local(self.url) and is_offline():
+            raise LLMUnavailable("offline mode: only a model server on this machine may be used")
         if not is_local(self.url) and not self.allow_remote:
             raise LLMUnavailable(f"{urllib.parse.urlparse(self.url).hostname} is not a local address; "
                                  "pass --allow-remote-llm to send evidence to it")

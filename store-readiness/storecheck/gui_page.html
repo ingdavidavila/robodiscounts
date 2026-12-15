@@ -110,7 +110,7 @@ textarea.pre{width:100%;min-height:120px;font:13px ui-monospace,Menlo,Consolas,m
 <script>
 (function(){
 "use strict";
-var TOKEN="__TOKEN__", source="github", last=null, work={}, curKeys={}, prevKeys=[], rechecking=false, fixSkipped=[], selected={}, newKeys={};
+var TOKEN="__TOKEN__", OFFLINE=__OFFLINE__, source="github", last=null, work={}, curKeys={}, prevKeys=[], rechecking=false, fixSkipped=[], selected={}, newKeys={};
 function $(id){return document.getElementById(id)}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 var hints={github:"Public repos work directly. Private repos need git credentials set up on this machine. Large repos can take a minute.",
@@ -120,7 +120,7 @@ function setSource(s){source=s;
   $("src-github").setAttribute("aria-pressed",s==="github");$("src-local").setAttribute("aria-pressed",s==="local");
   $("target").placeholder=ph[s];$("srchint").textContent=hints[s]}
 $("src-github").onclick=function(){setSource("github")};$("src-local").onclick=function(){setSource("local")};
-setSource("github");
+if(OFFLINE){$("src-github").style.display="none";setSource("local");$("srchint").textContent="Offline mode: nothing leaves this machine. "+hints.local}else{setSource("github")}
 
 
 // ---- work list: status per finding, filters, selection, prompt for Claude Code

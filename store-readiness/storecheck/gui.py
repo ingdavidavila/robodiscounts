@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import checklist, fixes, llm, privacy, prompt
+from . import checklist, fixes, llm, offline, privacy, prompt
 from .engine import scan
 
 GITHUB_RX = re.compile(
@@ -78,6 +78,8 @@ def run_scan(req: dict) -> dict:
     tmp = None
     try:
         if source == "github":
+            if offline.is_offline():
+                raise UserError("Offline mode is on: GitHub links are disabled. Use a local folder.")
             url, branch = parse_github(target)
             tmp = tempfile.mkdtemp(prefix="storecheck-")
             path = os.path.join(tmp, "repo")
@@ -163,7 +165,8 @@ def make_handler(token: str, port: int):
             if not self._host_ok() or u.path != "/" or \
                     not secrets.compare_digest(parse_qs(u.query).get("t", [""])[0], token):
                 return self._send(403, b"Forbidden. Open the URL printed by storecheck.gui.", "text/plain")
-            self._send(200, PAGE.replace("__TOKEN__", token).encode(), "text/html; charset=utf-8")
+            self._send(200, PAGE.replace("__TOKEN__", token).replace("__OFFLINE__", "true" if offline.is_offline() else "false").encode(),
+                       "text/html; charset=utf-8")
 
         def do_POST(self):
             if not self._host_ok() or self.path not in ("/api/scan", "/api/prompt") or \
@@ -200,7 +203,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="storecheck.gui", description="Local web GUI for storecheck.")
     ap.add_argument("--port", type=int, default=0, help="port (default: random free port)")
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--offline", action="store_true",
+                    help="never use the network: GitHub links and non-local LLM endpoints are disabled")
     a = ap.parse_args(argv)
+    if a.offline:
+        offline.set_offline()
     srv, url = serve(a.port)
     print(f"storecheck GUI: {url}\n(only reachable from this machine; Ctrl+C to stop)")
     if not a.no_browser:

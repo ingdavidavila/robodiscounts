@@ -36,7 +36,7 @@ Nine dimensions, each with a metric a script computes, a weight, and a **gate**.
 | D4 | Actionability | 10 | 80% | 0.5 x rule schema complete + 0.5 x auto-fixable share (target 30% of rules) |
 | D5 | Stack reach | 10 | 75% | stacks validated on at least 2 real apps (1 app counts half) over the target stack list |
 | D6 | Portability and delivery | 10 | 90% | installable package, 3-OS CI, OSes observed passing, GUI test, stdlib-only |
-| D7 | Safety and privacy | 5 | 100% | five static checks: network use, patches never written, GUI local and tokened, URL allowlist, tests |
+| D7 | Safety and privacy | 5 | 100% | six static checks: network use, patches never written, GUI local and tokened, URL allowlist, tests, offline mode tested with the network cut |
 | D8 | Robustness | 5 | 90% | no crashes, a note whenever a check is skipped, scan time within 10 s |
 | D9 | AI assistance | 10 | 80% | 0.5 x guardrails hold + 0.2 x planned AI jobs built and covered + 0.3 x live-model accuracy (unmeasured = 0) |
 
